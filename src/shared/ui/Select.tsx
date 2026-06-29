@@ -32,6 +32,7 @@ export function Select({
   const [isOpen, setIsOpen] = useState(false)
   const [focusedIndex, setFocusedIndex] = useState(-1)
   const [dropdownStyle, setDropdownStyle] = useState<CSSProperties>({})
+  const [dropUp, setDropUp] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -47,14 +48,17 @@ export function Select({
   const updateDropdownStyle = useCallback(() => {
     if (variant !== 'form' || !triggerRef.current) return
     const rect = triggerRef.current.getBoundingClientRect()
-    setDropdownStyle({
-      position: 'fixed' as const,
-      top: rect.bottom + 4,
-      left: rect.left,
-      width: rect.width,
-      zIndex: 9999,
-    })
-  }, [variant])
+    const spaceBelow = window.innerHeight - rect.bottom
+    const spaceAbove = rect.top
+    const estimate = Math.min(options.length * 38 + 16, 280)
+    const shouldDropUp = spaceBelow < estimate && spaceAbove > spaceBelow
+    setDropUp(shouldDropUp)
+    setDropdownStyle(
+      shouldDropUp
+        ? { position: 'fixed' as const, bottom: window.innerHeight - rect.top + 4, left: rect.left, width: rect.width, zIndex: 9999 }
+        : { position: 'fixed' as const, top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 },
+    )
+  }, [variant, options.length])
 
   const close = useCallback(() => {
     setIsOpen(false)
@@ -65,6 +69,13 @@ export function Select({
     if (disabled) return
     const idx = options.findIndex((o) => o.value === value)
     setFocusedIndex(Math.max(0, idx))
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom
+      const spaceAbove = rect.top
+      const estimate = Math.min(options.length * 38 + 16, 280)
+      setDropUp(spaceBelow < estimate && spaceAbove > spaceBelow)
+    }
     updateDropdownStyle()
     setIsOpen(true)
   }, [disabled, options, value, updateDropdownStyle])
@@ -158,6 +169,7 @@ export function Select({
     'select',
     `select--${variant}`,
     isOpen ? 'select--open' : '',
+    isOpen && dropUp ? 'select--drop-up' : '',
   ]
     .filter(Boolean)
     .join(' ')
