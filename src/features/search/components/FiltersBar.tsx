@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Select } from '@/shared/ui/Select'
 import { useSearchStore } from '../store/searchStore'
 import { useStatusStats } from '@/features/people/hooks/useStatusStats'
 import { useDebounce } from '@/shared/hooks/useDebounce'
@@ -80,8 +81,8 @@ export function FiltersBar() {
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.age')}</span>
-        <select
-          className="filters__select"
+        <Select
+          variant="filter"
           value={ageRange}
           onChange={(e) => setAgeRange(e.target.value as AgeRange)}
         >
@@ -90,13 +91,13 @@ export function FiltersBar() {
           <option value="teen">{t('filters.teen')}</option>
           <option value="adult">{t('filters.adult')}</option>
           <option value="senior">{t('filters.senior')}</option>
-        </select>
+        </Select>
       </div>
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.sortBy')}</span>
-        <select
-          className="filters__select"
+        <Select
+          variant="filter"
           value={sort}
           onChange={(e) => setSort(e.target.value as SortOrder)}
         >
@@ -104,20 +105,20 @@ export function FiltersBar() {
           <option value="nameAsc">{t('filters.nameAsc')}</option>
           <option value="ageAsc">{t('filters.ageAsc')}</option>
           <option value="ageDesc">{t('filters.ageDesc')}</option>
-        </select>
+        </Select>
       </div>
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.placeType')}</span>
-        <select
-          className="filters__select"
+        <Select
+          variant="filter"
           value={placeType}
           onChange={(e) => setPlaceType(e.target.value as PlaceType)}
         >
           <option value="all">{t('filters.anyPlace')}</option>
           <option value="hospital">{t('filters.hospital')}</option>
           <option value="shelter">{t('filters.shelter')}</option>
-        </select>
+        </Select>
       </div>
 
       <div className="filters__group filters__group--wide">

@@ -429,7 +429,6 @@ h4 {
   box-shadow: 0 0.25rem 0.75rem rgba(37, 99, 235, 0.35);
   transform: scale(1.02);
 }
-.filters__select,
 .filters__input {
   background: var(--bg-tertiary);
   border: 0.0625rem solid var(--glass-border);
@@ -440,16 +439,12 @@ h4 {
   font-family: inherit;
   outline: none;
   transition: all var(--transition-fast);
-}
-.filters__input {
   width: 100%;
 }
-.filters__select:hover,
 .filters__input:hover {
   border-color: var(--accent);
   background: var(--bg-secondary);
 }
-.filters__select:focus,
 .filters__input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 0.1875rem rgba(37, 99, 235, 0.15);
@@ -933,23 +928,62 @@ body.dark-mode .card__status--neutral {
   margin-top: 0.5rem;
 }
 
+/* ==================== SELECT (shared primitive) ==================== */
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.select__control {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: var(--bg-tertiary);
+  border: 0.0625rem solid var(--glass-border);
+  border-radius: 1.25rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  padding: 0.5rem 2.25rem 0.5rem 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.select__control:hover {
+  border-color: var(--accent);
+  background: var(--bg-secondary);
+}
+.select__control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.1875rem rgba(37, 99, 235, 0.15);
+  background: var(--bg-secondary);
+}
+.select__arrow {
+  position: absolute;
+  right: 0.75rem;
+  pointer-events: none;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  transition: transform var(--transition-fast);
+}
+.select--prefix .select__control {
+  border-radius: 0.875rem;
+  padding: 0.5rem 1.75rem 0.5rem 0.75rem;
+}
+.select--prefix .select__arrow {
+  right: 0.5rem;
+}
+.select--form .select__control {
+  border-radius: 0.875rem;
+  padding: 0.75rem 2.5rem 0.75rem 1rem;
+  font-size: 0.95rem;
+}
+
 /* ==================== CÉDULA INPUT GROUP ==================== */
 .cedula {
   display: flex;
   gap: 0.5rem;
-}
-.cedula__prefix {
-  background: var(--bg-tertiary);
-  border: 0.0625rem solid var(--glass-border);
-  border-radius: 0.875rem;
-  padding: 0.5rem 0.75rem;
-  color: var(--text-primary);
-  font-family: inherit;
-  outline: none;
-  transition: border-color var(--transition-fast);
-}
-.cedula__prefix:focus {
-  border-color: var(--accent);
 }
 .cedula__number {
   flex: 1;
@@ -1158,16 +1192,26 @@ body.dark-mode .card__image--placeholder {
   );
 }
 body.dark-mode .form__input,
-body.dark-mode .cedula__prefix,
-body.dark-mode .filters__select,
 body.dark-mode .filters__input {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--glass-border);
 }
 body.dark-mode .form__input:focus,
-body.dark-mode .filters__select:focus,
 body.dark-mode .filters__input:focus {
   background: rgba(255, 255, 255, 0.1);
+}
+body.dark-mode .select__control {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--glass-border);
+  color-scheme: dark;
+}
+body.dark-mode .select__control:hover,
+body.dark-mode .select__control:focus {
+  background: rgba(255, 255, 255, 0.1);
+}
+body.dark-mode .select__control option {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
 }
 body.dark-mode .btn--secondary {
   background: rgba(255, 255, 255, 0.08);

@@ -1,5 +1,6 @@
 import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Select } from '@/shared/ui/Select'
 import type { ReportForm } from '../schema/reportSchema'
 import { formatIdNumber } from '@/shared/utils/idNumber'
 
@@ -30,10 +31,10 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
       <div className="form__group">
         <label htmlFor={`${htmlPrefix}-id`}>{t('report.cedula')} *</label>
         <div className="cedula">
-          <select className="cedula__prefix" {...register('idPrefix')}>
+          <Select variant="prefix" {...register('idPrefix')}>
             <option value="V">V-</option>
             <option value="E">E-</option>
-          </select>
+          </Select>
           <input
             id={`${htmlPrefix}-id`}
             className="form__input cedula__number"

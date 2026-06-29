@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { Modal } from '@/shared/ui/Modal'
+import { Select } from '@/shared/ui/Select'
 import { useModalStore } from '@/app/modalStore'
 import { useUpdatePersonStatus } from '@/features/people/hooks/usePersonMutations'
 import { statusSchema, type StatusForm } from '../schema/statusSchema'
@@ -77,10 +78,10 @@ export function StatusModal() {
 
         <div className="form__group">
           <label htmlFor="status-select">{t('status.label')} *</label>
-          <select id="status-select" className="form__input" {...register('status')}>
+          <Select variant="form" id="status-select" {...register('status')}>
             <option value="Desaparecido">{t('status.missing')}</option>
             <option value="Encontrado">{t('status.found')}</option>
-          </select>
+          </Select>
         </div>
 
         {status === 'Encontrado' && (
@@ -111,10 +112,10 @@ export function StatusModal() {
               {t('status.foundByCedula')} *
             </label>
             <div className="cedula">
-              <select className="cedula__prefix" {...register('idPrefix')}>
+              <Select variant="prefix" {...register('idPrefix')}>
                 <option value="V">V-</option>
                 <option value="E">E-</option>
-              </select>
+              </Select>
               <input
                 id="status-by-id"
                 className="form__input cedula__number"
