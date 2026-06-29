@@ -58,8 +58,8 @@ export function Select({
     if (variant !== 'form') return
     setDropdownStyle(
       shouldDropUp
-        ? { position: 'fixed' as const, top: 'auto' as const, bottom: window.innerHeight - rect.top + 4, left: rect.left, width: rect.width, zIndex: 9999 }
-        : { position: 'fixed' as const, top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 },
+        ? { position: 'fixed' as const, top: 'auto' as const, bottom: window.innerHeight - rect.top + 4, left: rect.left, width: rect.width, minWidth: 'unset' as const, zIndex: 9999 }
+        : { position: 'fixed' as const, top: rect.bottom + 4, left: rect.left, width: rect.width, minWidth: 'unset' as const, zIndex: 9999 },
     )
   }, [variant, options.length])
 
