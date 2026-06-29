@@ -46,16 +46,17 @@ export function Select({
     options.find((o) => o.value === value)?.label ?? options[0]?.label ?? ''
 
   const updateDropdownStyle = useCallback(() => {
-    if (variant !== 'form' || !triggerRef.current) return
+    if (!triggerRef.current) return
     const rect = triggerRef.current.getBoundingClientRect()
     const spaceBelow = window.innerHeight - rect.bottom
     const spaceAbove = rect.top
     const estimate = Math.min(options.length * 38 + 16, 280)
     const shouldDropUp = spaceBelow < estimate && spaceAbove > spaceBelow
     setDropUp(shouldDropUp)
+    if (variant !== 'form') return
     setDropdownStyle(
       shouldDropUp
-        ? { position: 'fixed' as const, bottom: window.innerHeight - rect.top + 4, left: rect.left, width: rect.width, zIndex: 9999 }
+        ? { position: 'fixed' as const, top: 'auto' as const, bottom: window.innerHeight - rect.top + 4, left: rect.left, width: rect.width, zIndex: 9999 }
         : { position: 'fixed' as const, top: rect.bottom + 4, left: rect.left, width: rect.width, zIndex: 9999 },
     )
   }, [variant, options.length])
@@ -69,13 +70,6 @@ export function Select({
     if (disabled) return
     const idx = options.findIndex((o) => o.value === value)
     setFocusedIndex(Math.max(0, idx))
-    if (triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect()
-      const spaceBelow = window.innerHeight - rect.bottom
-      const spaceAbove = rect.top
-      const estimate = Math.min(options.length * 38 + 16, 280)
-      setDropUp(spaceBelow < estimate && spaceAbove > spaceBelow)
-    }
     updateDropdownStyle()
     setIsOpen(true)
   }, [disabled, options, value, updateDropdownStyle])
