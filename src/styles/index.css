@@ -368,6 +368,8 @@ h4 {
   gap: 1.25rem;
   box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.04);
   animation: fadeIn 0.4s ease-out;
+  position: relative;
+  z-index: 10;
 }
 .filters__group {
   display: flex;
