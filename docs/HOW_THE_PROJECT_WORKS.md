@@ -1,3 +1,5 @@
+> ⚠️ **Documento de la versión anterior (vanilla JS).** El frontend se migró a **React + Vite + TypeScript** (rama `develop`). Para la arquitectura vigente ver [../README.md](../README.md) y [ARCHITECTURE.md](./ARCHITECTURE.md). Este archivo se conserva como referencia histórica.
+
 # Cómo funciona Aquí Estoy Venezuela
 
 > Explicación funcional y no técnica del sistema.
