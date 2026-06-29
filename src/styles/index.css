@@ -1028,6 +1028,9 @@ body.dark-mode .card__status--neutral {
   bottom: calc(100% + 0.375rem);
   animation: selectDropUp var(--transition-fast) both;
 }
+.select__dropdown--drop-up {
+  animation: selectDropUp var(--transition-fast) both;
+}
 .select__option {
   padding: 0.55rem 0.9rem;
   cursor: pointer;

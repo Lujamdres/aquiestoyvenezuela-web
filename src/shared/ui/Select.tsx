@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronDownIcon } from './Icons'
 
 export interface SelectOption {
@@ -36,6 +37,7 @@ export function Select({
 
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const dropdownRef = useRef<HTMLUListElement>(null)
 
   const listboxId = id ? `select-listbox-${id}` : undefined
   const focusedOptionId =
@@ -84,13 +86,13 @@ export function Select({
     [onChange, onBlur, close],
   )
 
-  // Click-outside listener
+  // Click-outside listener — also checks dropdownRef for portaled form variant
   useEffect(() => {
     if (!isOpen) return
     const handleMouseDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        close()
-      }
+      const target = e.target as Node
+      if (containerRef.current?.contains(target) || dropdownRef.current?.contains(target)) return
+      close()
     }
     document.addEventListener('mousedown', handleMouseDown)
     return () => document.removeEventListener('mousedown', handleMouseDown)
@@ -190,44 +192,53 @@ export function Select({
         </span>
       </button>
 
-      {isOpen && (
-        <ul
-          role="listbox"
-          id={listboxId}
-          className="select__dropdown"
-          style={variant === 'form' ? dropdownStyle : undefined}
-        >
-          {options.map((option, index) => {
-            const isSelected = option.value === value
-            const isFocused = index === focusedIndex
-            const optionClass = [
-              'select__option',
-              isSelected ? 'select__option--selected' : '',
-              isFocused ? 'select__option--focused' : '',
+      {(() => {
+        if (!isOpen) return null
+        const listbox = (
+          <ul
+            ref={dropdownRef}
+            role="listbox"
+            id={listboxId}
+            className={[
+              'select__dropdown',
+              variant === 'form' && dropUp ? 'select__dropdown--drop-up' : '',
             ]
               .filter(Boolean)
-              .join(' ')
+              .join(' ')}
+            style={variant === 'form' ? dropdownStyle : undefined}
+          >
+            {options.map((option, index) => {
+              const isSelected = option.value === value
+              const isFocused = index === focusedIndex
+              const optionClass = [
+                'select__option',
+                isSelected ? 'select__option--selected' : '',
+                isFocused ? 'select__option--focused' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')
 
-            return (
-              <li
-                key={option.value}
-                id={id ? `select-option-${id}-${index}` : undefined}
-                role="option"
-                aria-selected={isSelected}
-                className={optionClass}
-                onMouseDown={(e) => {
-                  // Use mousedown to beat the blur event; prevent focus loss from trigger
-                  e.preventDefault()
-                  selectOption(option.value)
-                }}
-                onMouseEnter={() => setFocusedIndex(index)}
-              >
-                {option.label}
-              </li>
-            )
-          })}
-        </ul>
-      )}
+              return (
+                <li
+                  key={option.value}
+                  id={id ? `select-option-${id}-${index}` : undefined}
+                  role="option"
+                  aria-selected={isSelected}
+                  className={optionClass}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    selectOption(option.value)
+                  }}
+                  onMouseEnter={() => setFocusedIndex(index)}
+                >
+                  {option.label}
+                </li>
+              )
+            })}
+          </ul>
+        )
+        return variant === 'form' ? createPortal(listbox, document.body) : listbox
+      })()}
     </div>
   )
 }
