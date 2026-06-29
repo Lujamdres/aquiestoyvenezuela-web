@@ -83,42 +83,45 @@ export function FiltersBar() {
         <span className="filters__label">{t('filters.age')}</span>
         <Select
           variant="filter"
+          options={[
+            { value: 'all', label: t('filters.anyAge') },
+            { value: 'child', label: t('filters.child') },
+            { value: 'teen', label: t('filters.teen') },
+            { value: 'adult', label: t('filters.adult') },
+            { value: 'senior', label: t('filters.senior') },
+          ]}
           value={ageRange}
-          onChange={(e) => setAgeRange(e.target.value as AgeRange)}
-        >
-          <option value="all">{t('filters.anyAge')}</option>
-          <option value="child">{t('filters.child')}</option>
-          <option value="teen">{t('filters.teen')}</option>
-          <option value="adult">{t('filters.adult')}</option>
-          <option value="senior">{t('filters.senior')}</option>
-        </Select>
+          onChange={(val) => setAgeRange(val as AgeRange)}
+        />
       </div>
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.sortBy')}</span>
         <Select
           variant="filter"
+          options={[
+            { value: 'recent', label: t('filters.recent') },
+            { value: 'nameAsc', label: t('filters.nameAsc') },
+            { value: 'ageAsc', label: t('filters.ageAsc') },
+            { value: 'ageDesc', label: t('filters.ageDesc') },
+          ]}
           value={sort}
-          onChange={(e) => setSort(e.target.value as SortOrder)}
-        >
-          <option value="recent">{t('filters.recent')}</option>
-          <option value="nameAsc">{t('filters.nameAsc')}</option>
-          <option value="ageAsc">{t('filters.ageAsc')}</option>
-          <option value="ageDesc">{t('filters.ageDesc')}</option>
-        </Select>
+          onChange={(val) => setSort(val as SortOrder)}
+        />
       </div>
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.placeType')}</span>
         <Select
           variant="filter"
+          options={[
+            { value: 'all', label: t('filters.anyPlace') },
+            { value: 'hospital', label: t('filters.hospital') },
+            { value: 'shelter', label: t('filters.shelter') },
+          ]}
           value={placeType}
-          onChange={(e) => setPlaceType(e.target.value as PlaceType)}
-        >
-          <option value="all">{t('filters.anyPlace')}</option>
-          <option value="hospital">{t('filters.hospital')}</option>
-          <option value="shelter">{t('filters.shelter')}</option>
-        </Select>
+          onChange={(val) => setPlaceType(val as PlaceType)}
+        />
       </div>
 
       <div className="filters__group filters__group--wide">

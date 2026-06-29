@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
@@ -22,6 +22,7 @@ export function StatusModal() {
     handleSubmit,
     watch,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<StatusForm>({
     resolver: zodResolver(statusSchema),
@@ -78,10 +79,23 @@ export function StatusModal() {
 
         <div className="form__group">
           <label htmlFor="status-select">{t('status.label')} *</label>
-          <Select variant="form" id="status-select" {...register('status')}>
-            <option value="Desaparecido">{t('status.missing')}</option>
-            <option value="Encontrado">{t('status.found')}</option>
-          </Select>
+          <Controller
+            control={control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                variant="form"
+                id="status-select"
+                options={[
+                  { value: 'Desaparecido', label: t('status.missing') },
+                  { value: 'Encontrado', label: t('status.found') },
+                ]}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
         </div>
 
         {status === 'Encontrado' && (
@@ -112,10 +126,22 @@ export function StatusModal() {
               {t('status.foundByCedula')} *
             </label>
             <div className="cedula">
-              <Select variant="prefix" {...register('idPrefix')}>
-                <option value="V">V-</option>
-                <option value="E">E-</option>
-              </Select>
+              <Controller
+                control={control}
+                name="idPrefix"
+                render={({ field }) => (
+                  <Select
+                    variant="prefix"
+                    options={[
+                      { value: 'V', label: 'V-' },
+                      { value: 'E', label: 'E-' },
+                    ]}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
+              />
               <input
                 id="status-by-id"
                 className="form__input cedula__number"

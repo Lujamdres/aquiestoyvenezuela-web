@@ -1,4 +1,5 @@
-import type { UseFormRegister, FieldErrors } from 'react-hook-form'
+import type { UseFormRegister, FieldErrors, Control } from 'react-hook-form'
+import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Select } from '@/shared/ui/Select'
 import type { ReportForm } from '../schema/reportSchema'
@@ -7,11 +8,12 @@ import { formatIdNumber } from '@/shared/utils/idNumber'
 interface ReportFieldsProps {
   register: UseFormRegister<ReportForm>
   errors: FieldErrors<ReportForm>
+  control: Control<ReportForm>
   /** Prefix for unique HTML ids (avoids clashes between modal and inline). */
   htmlPrefix: string
 }
 
-export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps) {
+export function ReportFields({ register, errors, control, htmlPrefix }: ReportFieldsProps) {
   const { t } = useTranslation()
   const idNumber = register('idNumber')
 
@@ -31,10 +33,22 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
       <div className="form__group">
         <label htmlFor={`${htmlPrefix}-id`}>{t('report.cedula')} *</label>
         <div className="cedula">
-          <Select variant="prefix" {...register('idPrefix')}>
-            <option value="V">V-</option>
-            <option value="E">E-</option>
-          </Select>
+          <Controller
+            control={control}
+            name="idPrefix"
+            render={({ field }) => (
+              <Select
+                variant="prefix"
+                options={[
+                  { value: 'V', label: 'V-' },
+                  { value: 'E', label: 'E-' },
+                ]}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
           <input
             id={`${htmlPrefix}-id`}
             className="form__input cedula__number"
