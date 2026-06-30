@@ -20,6 +20,14 @@ describe('FilterChip', () => {
     )
   })
 
+  it('sets aria-pressed=true when active and aria-pressed=false when inactive', () => {
+    const { rerender } = render(<FilterChip active>All</FilterChip>)
+    const chip = screen.getByRole('button', { name: 'All' })
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    rerender(<FilterChip active={false}>All</FilterChip>)
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('defaults to type="button" so it does not submit forms', () => {
     render(<FilterChip>All</FilterChip>)
     expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('type', 'button')

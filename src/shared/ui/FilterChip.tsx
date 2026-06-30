@@ -17,7 +17,7 @@ export function FilterChip({
   if (className) classes.push(className)
 
   return (
-    <button type={type} className={classes.join(' ')} {...rest}>
+    <button type={type} className={classes.join(' ')} aria-pressed={active ?? false} {...rest}>
       {children}
     </button>
   )
