@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useStatusStats } from '@/features/people/hooks/useStatusStats'
 import { statusColor } from '@/shared/utils/status'
+import { StatCard } from '@/shared/ui/StatCard'
 
 export function StatsCards() {
   const { t } = useTranslation()
@@ -9,21 +10,18 @@ export function StatsCards() {
 
   return (
     <div className="stats">
-      <div className="stat stat--total">
-        <div className="stat__value">{data ? data.total : '-'}</div>
-        <div className="stat__label">{t('stats.total')}</div>
-      </div>
+      <StatCard value={data ? data.total : '-'} label={t('stats.total')} className="stat--total" />
 
       {byStatus.map(({ status, count }) => {
         const urgent = status.toLowerCase().includes('desaparecid')
         return (
-          <div className={`stat ${urgent ? 'stat--urgent' : ''}`} key={status}>
-            <div className="stat__value" style={{ color: statusColor(status) }}>
-              {count}
-            </div>
-            <div className="stat__label">{status}</div>
-            {urgent && <div className="stat__indicator" />}
-          </div>
+          <StatCard
+            key={status}
+            value={count}
+            label={status}
+            color={statusColor(status)}
+            urgent={urgent}
+          />
         )
       })}
     </div>
