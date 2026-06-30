@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/features/admin/store/authStore'
 import { useModalStore } from '@/app/modalStore'
 import { AdminPanel } from '@/features/admin/components/AdminPanel'
+import { Button } from '@/shared/ui/Button'
 
 export function AdminPage() {
   const { t } = useTranslation()
@@ -18,14 +19,9 @@ export function AdminPage() {
       <div className="empty-state">
         <div className="empty-state-title">{t('admin.login')}</div>
         <p>Inicia sesión para acceder al panel administrativo.</p>
-        <button
-          type="button"
-          className="btn btn--primary"
-          style={{ marginTop: '1rem' }}
-          onClick={openLogin}
-        >
+        <Button variant="primary" style={{ marginTop: '1rem' }} onClick={openLogin}>
           {t('login.submit')}
-        </button>
+        </Button>
       </div>
     )
   }

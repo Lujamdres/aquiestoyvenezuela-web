@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { ReportFields } from '@/features/report/components/ReportFields'
+import { Button } from '@/shared/ui/Button'
 import { reportDefaults, buildNewPerson } from '@/features/report/lib/reportForm'
 import { reportSchema, type ReportForm } from '@/features/report/schema/reportSchema'
 import { useCreatePerson } from '../hooks/usePersonMutations'
@@ -62,12 +63,12 @@ export function InlineReportForm({ query }: { query: string }) {
       <form className="form" onSubmit={onSubmit}>
         <ReportFields register={register} errors={errors} htmlPrefix="inline" />
         <div className="form__footer">
-          <button type="button" className="btn btn--secondary" onClick={clearSearch}>
+          <Button variant="secondary" onClick={clearSearch}>
             {t('report.cancel')}
-          </button>
-          <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+          </Button>
+          <Button variant="primary" type="submit" disabled={isSubmitting}>
             {isSubmitting ? t('report.saving') : t('report.submit')}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

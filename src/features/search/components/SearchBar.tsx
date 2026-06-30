@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useSearchStore } from '../store/searchStore'
 import { SearchIcon } from '@/shared/ui/Icons'
+import { Button } from '@/shared/ui/Button'
 
 export function SearchBar() {
   const { t } = useTranslation()
@@ -42,14 +43,10 @@ export function SearchBar() {
 
       {inputText.trim().length > 0 && (
         <div className="search__btn-wrapper">
-          <button
-            type="button"
-            className="btn btn--primary btn--glow btn--block"
-            onClick={runSearch}
-          >
+          <Button variant="primary" glow block onClick={runSearch}>
             <SearchIcon size={18} className="btn__icon" />
             {t('search.button')}
-          </button>
+          </Button>
         </div>
       )}
     </>

@@ -6,6 +6,7 @@ import { useModalStore } from '@/app/modalStore'
 import { useDeletePerson } from '../hooks/usePersonMutations'
 import { formatDate, getInitials } from '@/shared/utils/date'
 import { statusBadgeClass } from '@/shared/utils/status'
+import { Button } from '@/shared/ui/Button'
 
 export function PersonCard({ person }: { person: Person }) {
   const { t } = useTranslation()
@@ -82,26 +83,26 @@ export function PersonCard({ person }: { person: Person }) {
         </p>
         {isAdmin && (
           <div className="card__actions">
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={(e) => {
                 e.stopPropagation()
                 openStatus(person)
               }}
             >
               {t('card.updateStatus')}
-            </button>
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={(e) => {
                 e.stopPropagation()
                 onDelete()
               }}
             >
               {t('card.delete')}
-            </button>
+            </Button>
           </div>
         )}
       </div>

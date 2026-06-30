@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '@/shared/ui/Modal'
+import { Button } from '@/shared/ui/Button'
 import { useModalStore } from '@/app/modalStore'
 import { useAuthStore } from '../store/authStore'
 import { loginSchema, type LoginForm } from '../schema/loginSchema'
@@ -74,12 +75,12 @@ export function LoginModal() {
         )}
 
         <div className="form__footer">
-          <button type="button" className="btn btn--secondary" onClick={close}>
+          <Button variant="secondary" onClick={close}>
             {t('report.cancel')}
-          </button>
-          <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+          </Button>
+          <Button variant="primary" type="submit" disabled={isSubmitting}>
             {t('login.submit')}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>
