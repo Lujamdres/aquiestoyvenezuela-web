@@ -135,6 +135,9 @@ h4 {
   align-items: center;
   margin-bottom: 1rem;
 }
+.header__link {
+  display: contents;
+}
 .header__img {
   max-width: 21.25rem;
   width: 100%;
