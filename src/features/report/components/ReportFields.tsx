@@ -1,5 +1,7 @@
-import type { UseFormRegister, FieldErrors } from 'react-hook-form'
+import type { UseFormRegister, FieldErrors, Control } from 'react-hook-form'
+import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Select } from '@/shared/ui/Select'
 import type { ReportForm } from '../schema/reportSchema'
 import { formatIdNumber } from '@/shared/utils/idNumber'
 import { FormField } from '@/shared/ui/FormField'
@@ -8,11 +10,12 @@ import { TextInput } from '@/shared/ui/TextInput'
 interface ReportFieldsProps {
   register: UseFormRegister<ReportForm>
   errors: FieldErrors<ReportForm>
+  control: Control<ReportForm>
   /** Prefix for unique HTML ids (avoids clashes between modal and inline). */
   htmlPrefix: string
 }
 
-export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps) {
+export function ReportFields({ register, errors, control, htmlPrefix }: ReportFieldsProps) {
   const { t } = useTranslation()
   const idNumber = register('idNumber')
 
@@ -28,10 +31,22 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
 
       <FormField label={t('report.cedula')} htmlFor={`${htmlPrefix}-id`} required error={errors.idNumber?.message}>
         <div className="cedula">
-          <select className="cedula__prefix" {...register('idPrefix')}>
-            <option value="V">V-</option>
-            <option value="E">E-</option>
-          </select>
+          <Controller
+            control={control}
+            name="idPrefix"
+            render={({ field }) => (
+              <Select
+                variant="prefix"
+                options={[
+                  { value: 'V', label: 'V-' },
+                  { value: 'E', label: 'E-' },
+                ]}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
           <TextInput
             id={`${htmlPrefix}-id`}
             className="cedula__number"

@@ -21,6 +21,7 @@ export function ReportModal() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ReportForm>({
     resolver: zodResolver(reportSchema),
@@ -46,7 +47,7 @@ export function ReportModal() {
   return (
     <Modal open={open} title={t('report.title')} onClose={close}>
       <form className="form" onSubmit={onSubmit}>
-        <ReportFields register={register} errors={errors} htmlPrefix="report" />
+        <ReportFields register={register} errors={errors} control={control} htmlPrefix="report" />
         <div className="form__footer">
           <Button variant="secondary" onClick={close}>
             {t('report.cancel')}

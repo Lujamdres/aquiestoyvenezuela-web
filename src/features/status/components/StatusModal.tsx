@@ -1,17 +1,25 @@
 import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { Modal } from '@/shared/ui/Modal'
+import { Select } from '@/shared/ui/Select'
 import { Button } from '@/shared/ui/Button'
 import { FormField } from '@/shared/ui/FormField'
 import { TextInput } from '@/shared/ui/TextInput'
 import { useModalStore } from '@/app/modalStore'
 import { useUpdatePersonStatus } from '@/features/people/hooks/usePersonMutations'
+import { useTranslatedOptions } from '@/shared/hooks/useTranslatedOptions'
 import { statusSchema, type StatusForm } from '../schema/statusSchema'
 import { buildIdNumber, formatIdNumber } from '@/shared/utils/idNumber'
 import type { StatusUpdate } from '@/features/people/types/person'
+
+const STATUS_VALUES = ['Desaparecido', 'Encontrado'] as const
+const STATUS_LABEL_KEYS: Record<(typeof STATUS_VALUES)[number], string> = {
+  Desaparecido: 'status.missing',
+  Encontrado: 'status.found',
+}
 
 export function StatusModal() {
   const { t } = useTranslation()
@@ -24,6 +32,7 @@ export function StatusModal() {
     handleSubmit,
     watch,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<StatusForm>({
     resolver: zodResolver(statusSchema),
@@ -50,6 +59,7 @@ export function StatusModal() {
 
   const status = watch('status')
   const idNumber = register('foundByIdNumber')
+  const statusOptions = useTranslatedOptions(STATUS_VALUES, STATUS_LABEL_KEYS)
 
   if (!person) return null
 
@@ -78,10 +88,20 @@ export function StatusModal() {
         </FormField>
 
         <FormField label={t('status.label')} htmlFor="status-select" required>
-          <select id="status-select" className="form__input" {...register('status')}>
-            <option value="Desaparecido">{t('status.missing')}</option>
-            <option value="Encontrado">{t('status.found')}</option>
-          </select>
+          <Controller
+            control={control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                variant="form"
+                id="status-select"
+                options={statusOptions}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
         </FormField>
 
         {status === 'Encontrado' && (
@@ -110,10 +130,22 @@ export function StatusModal() {
               {t('status.foundByCedula')} *
             </label>
             <div className="cedula">
-              <select className="cedula__prefix" {...register('idPrefix')}>
-                <option value="V">V-</option>
-                <option value="E">E-</option>
-              </select>
+              <Controller
+                control={control}
+                name="idPrefix"
+                render={({ field }) => (
+                  <Select
+                    variant="prefix"
+                    options={[
+                      { value: 'V', label: 'V-' },
+                      { value: 'E', label: 'E-' },
+                    ]}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
+              />
               <TextInput
                 id="status-by-id"
                 className="cedula__number"

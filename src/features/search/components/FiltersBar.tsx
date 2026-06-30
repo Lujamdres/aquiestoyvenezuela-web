@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Select } from '@/shared/ui/Select'
 import { useSearchStore } from '../store/searchStore'
 import { useStatusStats } from '@/features/people/hooks/useStatusStats'
 import { useDebounce } from '@/shared/hooks/useDebounce'
+import { useTranslatedOptions } from '@/shared/hooks/useTranslatedOptions'
+import {
+  AGE_RANGE_VALUES,
+  AGE_RANGE_LABEL_KEYS,
+  SORT_VALUES,
+  SORT_LABEL_KEYS,
+  PLACE_TYPE_VALUES,
+  PLACE_TYPE_LABEL_KEYS,
+} from '../constants/filterOptions'
 import { FilterChip } from '@/shared/ui/FilterChip'
 import { TextInput } from '@/shared/ui/TextInput'
 import type { SearchCategory, AgeRange, SortOrder, PlaceType } from '@/features/people/types/person'
@@ -31,6 +41,10 @@ export function FiltersBar() {
 
   const { data: stats } = useStatusStats()
   const statuses = stats?.byStatus ?? []
+
+  const ageOptions = useTranslatedOptions(AGE_RANGE_VALUES, AGE_RANGE_LABEL_KEYS)
+  const sortOptions = useTranslatedOptions(SORT_VALUES, SORT_LABEL_KEYS)
+  const placeOptions = useTranslatedOptions(PLACE_TYPE_VALUES, PLACE_TYPE_LABEL_KEYS)
 
   // Location with debounce (like the original).
   const [loc, setLoc] = useState(location)
@@ -72,44 +86,32 @@ export function FiltersBar() {
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.age')}</span>
-        <select
-          className="filters__select"
+        <Select
+          variant="filter"
+          options={ageOptions}
           value={ageRange}
-          onChange={(e) => setAgeRange(e.target.value as AgeRange)}
-        >
-          <option value="all">{t('filters.anyAge')}</option>
-          <option value="child">{t('filters.child')}</option>
-          <option value="teen">{t('filters.teen')}</option>
-          <option value="adult">{t('filters.adult')}</option>
-          <option value="senior">{t('filters.senior')}</option>
-        </select>
+          onChange={(val) => setAgeRange(val as AgeRange)}
+        />
       </div>
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.sortBy')}</span>
-        <select
-          className="filters__select"
+        <Select
+          variant="filter"
+          options={sortOptions}
           value={sort}
-          onChange={(e) => setSort(e.target.value as SortOrder)}
-        >
-          <option value="recent">{t('filters.recent')}</option>
-          <option value="nameAsc">{t('filters.nameAsc')}</option>
-          <option value="ageAsc">{t('filters.ageAsc')}</option>
-          <option value="ageDesc">{t('filters.ageDesc')}</option>
-        </select>
+          onChange={(val) => setSort(val as SortOrder)}
+        />
       </div>
 
       <div className="filters__group">
         <span className="filters__label">{t('filters.placeType')}</span>
-        <select
-          className="filters__select"
+        <Select
+          variant="filter"
+          options={placeOptions}
           value={placeType}
-          onChange={(e) => setPlaceType(e.target.value as PlaceType)}
-        >
-          <option value="all">{t('filters.anyPlace')}</option>
-          <option value="hospital">{t('filters.hospital')}</option>
-          <option value="shelter">{t('filters.shelter')}</option>
-        </select>
+          onChange={(val) => setPlaceType(val as PlaceType)}
+        />
       </div>
 
       <div className="filters__group filters__group--wide">

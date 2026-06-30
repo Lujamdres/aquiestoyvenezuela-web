@@ -28,6 +28,7 @@ export function InlineReportForm({ query }: { query: string }) {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ReportForm>({
     resolver: zodResolver(reportSchema),
@@ -61,7 +62,7 @@ export function InlineReportForm({ query }: { query: string }) {
         {t('empty.notFoundHint')}
       </p>
       <form className="form" onSubmit={onSubmit}>
-        <ReportFields register={register} errors={errors} htmlPrefix="inline" />
+        <ReportFields register={register} errors={errors} control={control} htmlPrefix="inline" />
         <div className="form__footer">
           <Button variant="secondary" onClick={clearSearch}>
             {t('report.cancel')}
