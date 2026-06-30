@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/shared/ui/Modal'
 import { useModalStore } from '@/app/modalStore'
 import { ShareButtons } from './ShareButtons'
 import { WhatsappIcon } from '@/shared/ui/Icons'
 import { formatDate } from '@/shared/utils/date'
+import { maskPhone } from '@/shared/utils/phone'
 import { StatusBadge } from '@/shared/ui/StatusBadge'
 import { WHATSAPP_PHONE } from '@/shared/lib/env'
 
@@ -11,6 +13,7 @@ export function PersonDetailsModal() {
   const { t } = useTranslation()
   const person = useModalStore((s) => s.detailsPerson)
   const close = useModalStore((s) => s.closeDetails)
+  const [showPhone, setShowPhone] = useState(false)
 
   if (!person) return null
 
@@ -55,7 +58,24 @@ export function PersonDetailsModal() {
             )}
             {person.contactPhone && (
               <p className="card__info">
-                <strong>{t('details.phone')}:</strong> {person.contactPhone}
+                <strong>{t('details.phone')}:</strong>{' '}
+                {showPhone ? person.contactPhone : maskPhone(person.contactPhone)}{' '}
+                <button
+                  type="button"
+                  onClick={() => setShowPhone((s) => !s)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--accent)',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    textDecoration: 'underline',
+                    padding: 0,
+                    marginLeft: '0.5rem',
+                  }}
+                >
+                  {showPhone ? t('details.hidePhone') : t('details.showPhone')}
+                </button>
               </p>
             )}
             {person.lastLocation && (
