@@ -4,6 +4,7 @@ import { useAuthStore } from '@/features/admin/store/authStore'
 import { useModalStore } from '@/app/modalStore'
 import { AdminPanel } from '@/features/admin/components/AdminPanel'
 import { Button } from '@/shared/ui/Button'
+import { EmptyState } from '@/shared/ui/EmptyState'
 
 export function AdminPage() {
   const { t } = useTranslation()
@@ -16,13 +17,12 @@ export function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="empty-state">
-        <div className="empty-state-title">{t('admin.login')}</div>
+      <EmptyState title={t('admin.login')}>
         <p>Inicia sesión para acceder al panel administrativo.</p>
         <Button variant="primary" style={{ marginTop: '1rem' }} onClick={openLogin}>
           {t('login.submit')}
         </Button>
-      </div>
+      </EmptyState>
     )
   }
 
