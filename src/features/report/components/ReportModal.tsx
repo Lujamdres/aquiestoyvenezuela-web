@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { Modal } from '@/shared/ui/Modal'
+import { Button } from '@/shared/ui/Button'
 import { ReportFields } from './ReportFields'
 import { reportDefaults, buildNewPerson } from '../lib/reportForm'
 import { reportSchema, type ReportForm } from '../schema/reportSchema'
@@ -47,12 +48,12 @@ export function ReportModal() {
       <form className="form" onSubmit={onSubmit}>
         <ReportFields register={register} errors={errors} htmlPrefix="report" />
         <div className="form__footer">
-          <button type="button" className="btn btn--secondary" onClick={close}>
+          <Button variant="secondary" onClick={close}>
             {t('report.cancel')}
-          </button>
-          <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+          </Button>
+          <Button variant="primary" type="submit" disabled={isSubmitting}>
             {isSubmitting ? t('report.saving') : t('report.submit')}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>
