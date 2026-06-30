@@ -4,7 +4,6 @@
 
 **Rama**: `docs/auditoria-arquitectura-20260630`
 **Fecha de revisión**: 2026-06-30
-**Auditor**: harrysxavio (auditoría automatizada vía Codex)
 **Repositorios revisados**: 7 de 7 (todos los repositorios de Open-Vzla-SOS)
 **Alcance**: Código, configuración, documentación, issues, PRs y arquitectura declarada
 
