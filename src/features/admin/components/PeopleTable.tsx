@@ -14,6 +14,7 @@ import type { Person } from '@/features/people/types/person'
 import { useAdminPeople } from '../hooks/useAdminPeople'
 import { useModalStore } from '@/app/modalStore'
 import { formatDate } from '@/shared/utils/date'
+import { Button } from '@/shared/ui/Button'
 
 export function PeopleTable() {
   const { t } = useTranslation()
@@ -51,13 +52,9 @@ export function PeopleTable() {
         header: t('admin.colActions'),
         enableSorting: false,
         cell: ({ row }) => (
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm"
-            onClick={() => openStatus(row.original)}
-          >
+          <Button variant="secondary" size="sm" onClick={() => openStatus(row.original)}>
             {t('card.updateStatus')}
-          </button>
+          </Button>
         ),
       },
     ],
@@ -121,25 +118,25 @@ export function PeopleTable() {
         </table>
       </div>
       <div className="data-table__pagination">
-        <button
-          type="button"
-          className="btn btn--secondary btn--sm"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
           {t('admin.prev')}
-        </button>
+        </Button>
         <span>
           {t('admin.page')} {table.getState().pagination.pageIndex + 1} / {table.getPageCount() || 1}
         </span>
-        <button
-          type="button"
-          className="btn btn--secondary btn--sm"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
           {t('admin.next')}
-        </button>
+        </Button>
       </div>
     </div>
   )

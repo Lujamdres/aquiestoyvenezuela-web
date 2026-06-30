@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { useImportPeople } from '@/features/people/hooks/usePersonMutations'
 import { UploadIcon } from '@/shared/ui/Icons'
+import { Button } from '@/shared/ui/Button'
 import type { ImportRow } from '@/features/people/types/person'
 
 /** Column heuristics (same as the original app.js). */
@@ -124,15 +125,10 @@ export function CsvImport() {
       </p>
       <div className="admin__upload">
         <input ref={fileRef} type="file" accept=".csv" className="form__input" />
-        <button
-          type="button"
-          className="btn btn--secondary"
-          onClick={onImport}
-          disabled={importPeople.isPending}
-        >
+        <Button variant="secondary" onClick={onImport} disabled={importPeople.isPending}>
           <UploadIcon className="btn__icon" />
           {importPeople.isPending ? t('admin.processing') : t('admin.importCsv')}
-        </button>
+        </Button>
       </div>
       {progress && (
         <div className="admin__progress" style={{ color: progress.color }}>
