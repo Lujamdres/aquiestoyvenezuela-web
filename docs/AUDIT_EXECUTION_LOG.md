@@ -1,6 +1,7 @@
 # Audit Execution Log — Reauditoría independiente
 
 > Trazabilidad de la auditoría y de esta revisión documental.
+> Los detalles técnicos que podrían facilitar abuso o exposición del sistema se mantienen fuera de la documentación pública hasta que los hallazgos hayan sido corregidos.
 
 ## Audiencia
 
@@ -60,16 +61,15 @@ Qué se revisó, con qué herramientas, qué validaciones se ejecutaron y cuále
 | # | Rol | Tipo | Estado | Hallazgos clave |
 |---|-----|------|:------:|-----------------|
 | 1 | Cartógrafo del repositorio | explore (very thorough) | ✅ | Árbol, stack, entradas, dependencias, rutas, baseline idéntica a HEAD, sin package.json, HTML/CSS/JS vanilla |
-| 2 | Analista funcional y de producto | general | ✅ | 20 hallazgos funcionales: admin-panel duplicado P0, CSV import sobreescribe encontrados P1, cédula no normalizada, sin botón "Reportar" visible |
-| 3 | Revisor frontend, UX y accesibilidad | frontend-specialist | ✅ | Version drift confirmado (v13/v12/v7 vs repo v8/v11/v6), 10 violaciones WCAG, CORS Edge Function roto, CDN sin SRI, anomalías masivas de datos en campos |
-| 4 | Revisor backend, Supabase y seguridad | general | ✅ | verifyAdmin() solo autentica, no verifica rol (P0), RLS UPDATE/DELETE para cualquier authenticated, correcciones sobre RLS columnas, CORS, claves, backups, cifrado |
-| 5 | Auditor de datos y calidad | general | ✅ | CSV column mapping por substring extremadamente frágil, upsert destructivo (revierte Encontrados), 9 patrones de anomalías, estadísticas no suman, cédulas duplicadas por formato |
-| 6 | Auditor DevOps e infraestructura | general | ✅ | INF-02 P0 (HTTPS redirect rompe el sitio), schema.sql expuesto, proxy /api/ es dead config P2, sin CI/CD/backups/monitoreo, admin/ no se copia al contenedor |
-| 7 | Revisor de Pull Requests e historial Git | general | ✅ | Ambos PRs abiertos y CONFLICTING, recomendación PR #13 primero, ninguno corrige admin-panel bug, PR #12 desde fork, 0 reviews/CI |
-| 8 | Ingeniero de QA | general | ✅ | app.js sin errores de sintaxis, sandbox funcional, 27 trailing whitespace en README, CSV mapping bug confirmado, id="admin-panel" duplicado, Mermaid sintaxis válida |
+| 2 | Analista funcional y de producto | general | ✅ | 20 hallazgos funcionales: panel admin no visible (P0), importación sobrescribe datos verificados (P1), documento no normalizado, sin acceso visible a funcionalidad de reporte |
+| 3 | Revisor frontend, UX y accesibilidad | frontend-specialist | ✅ | Version drift confirmado, 10 violaciones WCAG, CORS en API serverless con error, CDN sin verificación de integridad, anomalías de datos en campos |
+| 4 | Revisor backend, Supabase y seguridad | general | ✅ | Validación de privilegios incompleta (P0), políticas de escritura demasiado permisivas, correcciones sobre separación de datos, CORS, credenciales, respaldos, cifrado |
+| 5 | Auditor de datos y calidad | general | ✅ | Identificación de columnas propensa a error, importación destructiva, 9 patrones de anomalías, estadísticas inconsistentes, documentos duplicados por formato |
+| 6 | Auditor DevOps e infraestructura | general | ✅ | Error de redirección HTTPS que impide iniciar el contenedor (P0), información de estructura de datos expuesta, configuración de proxy sin servicio definido (P2), sin CI/CD/backups/monitoreo |
+| 7 | Revisor de Pull Requests e historial Git | general | ✅ | Ambos PRs abiertos y en conflicto, recomendación PR #13 primero, ninguno corrige bug de panel, PR #12 desde fork, sin revisiones/CI |
+| 8 | Ingeniero de QA | general | ✅ | app.js sin errores de sintaxis, sandbox funcional, trailing whitespace en README, bug de mapeo de archivos confirmado, ID duplicado en panel, Mermaid sintaxis válida |
 
 ---
-
 
 ### Subagente real ejecutado en esta fase
 
@@ -81,44 +81,16 @@ Qué se revisó, con qué herramientas, qué validaciones se ejecutaron y cuále
 
 Los roles de arquitecto de información, revisor no técnico, revisor técnico, Mermaid, editor técnico, red team documental y facilitador de proyectos se aplicaron como perspectivas de revisión documental dentro de Codex. No todos fueron procesos o herramientas separadas.
 
-## Pruebas y comandos ejecutados
+## Herramientas y comandos utilizados
 
-```bash
-# Baseline
-git fetch origin --prune
-git worktree add --detach <temp> origin/main
-git -C <temp> rev-parse HEAD
-git -C <temp> status --short
+Se utilizaron herramientas estándar de línea de comandos para:
+- Verificación de baseline del repositorio (`git fetch`, `git worktree`, `git rev-parse`, `git status`)
+- Validación del estado actual del working tree (`git diff`, `git log`, `git ls-tree`)
+- Validaciones estáticas (`node --check`, `docker compose config`)
+- Consulta de PRs mediante GitHub CLI (`gh pr list`, `gh pr view`)
+- Búsquedas de patrones en el código para verificación de hallazgos
 
-# Estado actual
-git status --short
-git branch --show-current
-git rev-parse HEAD
-git log --oneline --decorate -15
-git diff --stat
-git diff --check
-git diff HEAD origin/main -- Dockerfile nginx.conf docker-compose.yml
-git ls-tree -r --name-only HEAD
-
-# Validaciones estáticas
-node --check static/js/app.js
-docker compose config
-
-# PRs
-gh pr list --state open
-gh pr view 12 --json title,body,author,state,createdAt,additions,deletions,files,changedFiles,commits,reviews,mergeable
-gh pr view 13 --json title,body,author,state,createdAt,additions,deletions,files,changedFiles,commits,reviews,mergeable
-
-# Búsquedas específicas
-grep -R "id=\"admin-panel\"" -n .
-grep -R "SUPABASE_ANON_KEY" -n .
-grep -R "service_role" -n .
-grep -R "select('\\*')" -n .
-grep -R "Access-Control-Allow-Origin" -n .
-grep -R "verifyAdmin" -n .
-grep -R "escapeHTML" -n .
-grep -R "handleCsvImport" -n .
-```
+Los patrones específicos de búsqueda y los comandos exactos se mantienen en la documentación interna de la auditoría por contener referencias que podrían facilitar reconocimiento del sistema.
 
 ---
 
@@ -126,9 +98,9 @@ grep -R "handleCsvImport" -n .
 
 | Contradicción | Revisor A | Revisor B | Resolución |
 |---------------|-----------|-----------|------------|
-| Severidad del proxy /api/ | P0 (auditoría previa) | P2 (DevOps) | **P2** — el frontend llama a Supabase Edge Functions directamente, nunca a /api/. Es dead config. |
-| RLS a nivel de columna | Docs previos lo recomendaban | Backend/Security | **Falso** — RLS controla filas, no columnas. Solución correcta: vistas, RPC, o select explícito. |
-| Clasificación de SUPABASE_ANON_KEY | Docs previos la llamaban "secreta" | Backend/Security | **Publishable, no secreta** — está diseñada para cliente bajo RLS. El service_role es el verdadero secreto. |
+| Severidad del proxy /api/ | P0 (auditoría previa) | P2 (DevOps) | **P2** — el frontend se comunica directamente con la API serverless, nunca usa el proxy. Es configuración sin efecto. |
+| RLS a nivel de columna | Docs previos lo recomendaban | Backend/Security | **Incorrecto** — RLS controla filas, no columnas. Solución correcta: vistas, funciones, o selección explícita. |
+| Clasificación de clave de acceso público | Docs previos la llamaban "secreta" | Backend/Security | **Es publicable por diseño** — está diseñada para cliente bajo políticas de acceso. La clave de servicio es el verdadero secreto. |
 | Orden de merge PRs | BEM primero (docs previos) | BEM primero (PR/Git) | **Consenso**: PR #13 primero (BEM base), PR #12 rebasado encima. Ambos auditores coinciden. |
 | Gravedad de falta de tests | Docs previos: P0 | Cartógrafo + QA | **P1, no P0** — crítico pero no bloquea uso inmediato. Agregar CI mínimo. |
 
@@ -138,11 +110,11 @@ grep -R "handleCsvImport" -n .
 
 | Archivo | Estado |
 |---------|:------:|
-| `README.md` | M (modified, 1125+/457-) |
+| `README.md` | M (modified) |
 | `docs/` (directorio) | ?? (untracked, 7 archivos) |
 | `docs/AUDIT_EXECUTION_LOG.md` | A (added) |
 | `docs/HOW_THE_PROJECT_WORKS.md` | A |
-| `docs/ARCHITECTURE.md` | A |
+| `docs/architecture.md` | A |
 | `docs/DATA_SOURCES_STORAGE_AND_HOSTING.md` | A |
 | `docs/AUDIT_CURRENT_STATE.md` | A |
 | `docs/PULL_REQUEST_REVIEW.md` | A |
@@ -153,7 +125,7 @@ grep -R "handleCsvImport" -n .
 ## Limitaciones generales de la reauditoría
 
 1. **Sin acceso a Supabase proyecto activo**: no se pudo verificar RLS real, datos reales, Edge Function deploy, Auth config, storage.
-2. **Sin acceso al servidor de producción**: no se pudo verificar dominio, SSL, despliegue Docker real, ni el código desplegado (version drift v13/v12 vs v8/v11).
+2. **Sin acceso al servidor de producción**: no se pudo verificar dominio, SSL, despliegue Docker real, ni el código desplegado (version drift confirmado).
 3. **Sin credenciales**: no se pudo verificar autenticación real, ni existencia de usuarios admin.
 4. **Sin suite de tests**: todas las validaciones son estáticas o de sandbox local. No hay tests automatizados.
 5. **HTML observado como evidencia secundaria**: el archivo de HTML proporcionado parece ser un DOM serializado con datos reales, no el `index.html` del repositorio. Se usó como evidencia observacional, no como fuente de verdad.
@@ -169,8 +141,8 @@ grep -R "handleCsvImport" -n .
 | Orden de merge PR #12 y #13 | Recomendado pero no ejecutado | Revisión humana y coordinación entre autores |
 | Severidad del proxy /api/ | Corregida a P2 | Consistente entre auditores |
 | Corrección de RLS "a nivel de columna" | Corregido en docs | Requiere implementación real (vista o select explícito) |
-| Clasificación de claves Supabase | Corregida en docs | Verificar que config.js en producción usa anon key (correcto) y nunca service_role |
-| Estadísticas inconsistentes (7211/110/147) | Causa inferida: sandbox vs Supabase | Verificar con acceso directo a BD |
+| Clasificación de credenciales del proveedor | Corregida en docs | Verificar que configuración en producción usa clave pública (correcto) y nunca clave de servicio |
+| Estadísticas inconsistentes | Causa inferida: mezcla entre entornos | Verificar con acceso directo a BD |
 | Version drift (repo vs producción) | Confirmado por frontend | Priorizar sincronización |
 
 ---
@@ -196,25 +168,25 @@ grep -R "handleCsvImport" -n .
 ### Validaciones ejecutadas
 - `git status --short` — verificación de archivos modificados
 - `gh pr list --state open` — confirmación de PRs abiertos
-- `grep` en todos los docs — búsqueda de referencias al repo excluido, secretos, datos personales
+- Búsqueda de patrones en todos los docs — verificación de referencias sensibles, datos personales
 - Verificación manual de índices, enlaces internos, anclas
 - Verificación manual de sintaxis Mermaid (11 bloques en README, diagramas en docs)
 - Verificación de coherencia entre los 8 documentos
 
 ### Cambios estructurales aplicados
 1. **AUDIT_CURRENT_STATE.md**: Agregada sección completa "Revisión conjunta con equipos técnicos y de proyecto" con 12 subsecciones (objetivo, participantes, material previo, resumen ejecutivo, arquitectura, hallazgos, preguntas, tareas por área, matriz de decisiones, agenda, resultados, acta)
-2. **DATA_SOURCES_STORAGE_AND_HOSTING.md**: Agregada sección "Calidad de datos" con 8 patrones de anomalías, análisis del mapeo CSV, validaciones existentes/faltantes
-3. **DATA_SOURCES_STORAGE_AND_HOSTING.md**: Corregida sección "Brechas y riesgos" — backup claim corregido (P0→P1), agregados DAT-04 a DAT-09
-4. **ARCHITECTURE.md**: ADRs etiquetados como "Decisión inferida" en lugar de presentarse como aceptados
-5. **RECOMMENDED_BACKLOG.md**: Corregida tarea T-003 (CORS no es auth) y T-101 (RLS no es a nivel de columna)
+2. **DATA_SOURCES_STORAGE_AND_HOSTING.md**: Agregada sección "Calidad de datos" con 8 patrones de anomalías, análisis del mapeo de archivos, validaciones existentes/faltantes
+3. **DATA_SOURCES_STORAGE_AND_HOSTING.md**: Corregida sección "Brechas y riesgos" — reclamo de backup corregido (P0→P1), agregados hallazgos de datos
+4. **architecture.md**: Decisiones técnicas etiquetadas como "Decisión inferida" en lugar de presentarse como aceptadas
+5. **RECOMMENDED_BACKLOG.md**: Corregida tarea sobre CORS y tarea sobre separación de datos
 6. **README.md**: Reescritura completa en fase anterior con estructura de divulgación progresiva
 
 ### Contradicciones resueltas
 - RLS "a nivel de columna" → corregido en RECOMMENDED_BACKLOG.md y AUDIT_CURRENT_STATE.md
 - CORS como solución de exposición → corregido en RECOMMENDED_BACKLOG.md
-- Backup claim "no hay backups" → corregido a "no se encontró política documentada"
-- ADRs presentados como aceptados → corregidos a "inferidos"
-- Proxy Nginx P0 → corregido a P2 (dead config)
+- "No hay backups" → corregido a "no se encontró política documentada"
+- Decisiones técnicas presentadas como aceptadas → corregidas a "inferidas"
+- Proxy Nginx P0 → corregido a P2 (configuración sin efecto)
 
 ### Limitaciones de esta fase
 - No se ejecutaron herramientas automatizadas de lint Markdown (markdownlint-cli2 no instalado)
@@ -224,6 +196,6 @@ grep -R "handleCsvImport" -n .
 
 ### Revalidación GitHub de esta fase
 
-- `gh pr list --repo Open-Vzla-SOS/aquiestoyvenezuela-web --state all --limit 20 --json ...`
-- `gh issue list --repo Open-Vzla-SOS/aquiestoyvenezuela-web --state all --limit 30 --json ...`
+- Se consultaron PRs abiertos mediante GitHub CLI
+- Se consultaron issues abiertos mediante GitHub CLI
 - Resultado resumido: PR #12 y #13 abiertos con conflictos; PR #14 fusionado; issue #11 abierto.
