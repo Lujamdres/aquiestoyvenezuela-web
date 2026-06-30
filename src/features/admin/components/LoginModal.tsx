@@ -5,6 +5,7 @@ import { toast } from 'react-toastify'
 import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '@/shared/ui/Modal'
 import { Button } from '@/shared/ui/Button'
+import { FormField } from '@/shared/ui/FormField'
 import { useModalStore } from '@/app/modalStore'
 import { useAuthStore } from '../store/authStore'
 import { loginSchema, type LoginForm } from '../schema/loginSchema'
@@ -45,8 +46,7 @@ export function LoginModal() {
   return (
     <Modal open={open} title={t('login.title')} onClose={close}>
       <form className="form" onSubmit={onSubmit}>
-        <div className="form__group">
-          <label htmlFor="login-email">{t('login.email')}</label>
+        <FormField label={t('login.email')} htmlFor="login-email" error={errors.email?.message}>
           <input
             id="login-email"
             type="email"
@@ -54,10 +54,8 @@ export function LoginModal() {
             placeholder={t('login.emailPlaceholder')}
             {...register('email')}
           />
-          {errors.email && <span className="form__error">{errors.email.message}</span>}
-        </div>
-        <div className="form__group">
-          <label htmlFor="login-password">{t('login.password')}</label>
+        </FormField>
+        <FormField label={t('login.password')} htmlFor="login-password" error={errors.password?.message}>
           <input
             id="login-password"
             type="password"
@@ -65,8 +63,7 @@ export function LoginModal() {
             placeholder={t('login.passwordPlaceholder')}
             {...register('password')}
           />
-          {errors.password && <span className="form__error">{errors.password.message}</span>}
-        </div>
+        </FormField>
 
         {!isSupabaseConfigured && (
           <p className="card__info" style={{ fontSize: '0.8rem' }}>

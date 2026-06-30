@@ -2,6 +2,7 @@ import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import type { ReportForm } from '../schema/reportSchema'
 import { formatIdNumber } from '@/shared/utils/idNumber'
+import { FormField } from '@/shared/ui/FormField'
 
 interface ReportFieldsProps {
   register: UseFormRegister<ReportForm>
@@ -16,19 +17,16 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
 
   return (
     <>
-      <div className="form__group">
-        <label htmlFor={`${htmlPrefix}-name`}>{t('report.fullName')} *</label>
+      <FormField label={t('report.fullName')} htmlFor={`${htmlPrefix}-name`} required error={errors.name?.message}>
         <input
           id={`${htmlPrefix}-name`}
           className="form__input"
           placeholder={t('report.fullNamePlaceholder')}
           {...register('name')}
         />
-        {errors.name && <span className="form__error">{errors.name.message}</span>}
-      </div>
+      </FormField>
 
-      <div className="form__group">
-        <label htmlFor={`${htmlPrefix}-id`}>{t('report.cedula')} *</label>
+      <FormField label={t('report.cedula')} htmlFor={`${htmlPrefix}-id`} required error={errors.idNumber?.message}>
         <div className="cedula">
           <select className="cedula__prefix" {...register('idPrefix')}>
             <option value="V">V-</option>
@@ -47,12 +45,10 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
             }}
           />
         </div>
-        {errors.idNumber && <span className="form__error">{errors.idNumber.message}</span>}
-      </div>
+      </FormField>
 
       <div className="form__row">
-        <div className="form__group">
-          <label htmlFor={`${htmlPrefix}-age`}>{t('report.age')}</label>
+        <FormField label={t('report.age')} htmlFor={`${htmlPrefix}-age`}>
           <input
             id={`${htmlPrefix}-age`}
             type="number"
@@ -62,9 +58,8 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
             placeholder={t('report.agePlaceholder')}
             {...register('age')}
           />
-        </div>
-        <div className="form__group">
-          <label htmlFor={`${htmlPrefix}-phone`}>{t('report.phone')}</label>
+        </FormField>
+        <FormField label={t('report.phone')} htmlFor={`${htmlPrefix}-phone`}>
           <input
             id={`${htmlPrefix}-phone`}
             type="tel"
@@ -72,7 +67,7 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
             placeholder={t('report.phonePlaceholder')}
             {...register('phone')}
           />
-        </div>
+        </FormField>
       </div>
 
       <div className="form__group form__group--checkbox">
@@ -80,25 +75,23 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
         <label htmlFor={`${htmlPrefix}-minor`}>{t('report.isMinor')}</label>
       </div>
 
-      <div className="form__group">
-        <label htmlFor={`${htmlPrefix}-location`}>{t('report.lastLocation')}</label>
+      <FormField label={t('report.lastLocation')} htmlFor={`${htmlPrefix}-location`}>
         <input
           id={`${htmlPrefix}-location`}
           className="form__input"
           placeholder={t('report.lastLocationPlaceholder')}
           {...register('location')}
         />
-      </div>
+      </FormField>
 
-      <div className="form__group">
-        <label htmlFor={`${htmlPrefix}-notes`}>{t('report.observations')}</label>
+      <FormField label={t('report.observations')} htmlFor={`${htmlPrefix}-notes`}>
         <textarea
           id={`${htmlPrefix}-notes`}
           className="form__input form__input--textarea"
           placeholder={t('report.observationsPlaceholder')}
           {...register('notes')}
         />
-      </div>
+      </FormField>
     </>
   )
 }
