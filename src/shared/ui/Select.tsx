@@ -112,51 +112,38 @@ export function Select({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      switch (e.key) {
-        case 'ArrowDown':
+      // While closed, only the keys that open the listbox do anything.
+      if (!isOpen) {
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
           e.preventDefault()
-          if (!isOpen) {
-            open()
-          } else {
-            setFocusedIndex((i) => (i < 0 ? 0 : (i + 1) % options.length))
-          }
-          break
-        case 'ArrowUp':
-          e.preventDefault()
-          if (!isOpen) {
-            open()
-          } else {
-            setFocusedIndex((i) => (i <= 0 ? options.length - 1 : i - 1))
-          }
-          break
-        case 'Home':
-          e.preventDefault()
-          if (isOpen) setFocusedIndex(0)
-          break
-        case 'End':
-          e.preventDefault()
-          if (isOpen) setFocusedIndex(options.length - 1)
-          break
-        case 'Enter':
-        case ' ':
-          e.preventDefault()
-          if (!isOpen) {
-            open()
-          } else if (focusedIndex >= 0) {
-            selectOption(options[focusedIndex].value)
-          }
-          break
-        case 'Escape':
-          if (isOpen) {
-            e.preventDefault()
-            close()
-            triggerRef.current?.focus()
-          }
-          break
-        case 'Tab':
-          if (isOpen) close()
-          break
+          open()
+        }
+        return
       }
+
+      // While open, map each key to its action.
+      const selectFocused = () => {
+        if (focusedIndex >= 0) selectOption(options[focusedIndex].value)
+      }
+      const actions: Record<string, () => void> = {
+        ArrowDown: () => setFocusedIndex((i) => (i < 0 ? 0 : (i + 1) % options.length)),
+        ArrowUp: () => setFocusedIndex((i) => (i <= 0 ? options.length - 1 : i - 1)),
+        Home: () => setFocusedIndex(0),
+        End: () => setFocusedIndex(options.length - 1),
+        Enter: selectFocused,
+        ' ': selectFocused,
+        Escape: () => {
+          close()
+          triggerRef.current?.focus()
+        },
+        Tab: close,
+      }
+
+      const action = actions[e.key]
+      if (!action) return
+      // Tab keeps its native focus-move; every other handled key suppresses default.
+      if (e.key !== 'Tab') e.preventDefault()
+      action()
     },
     [isOpen, focusedIndex, options, open, close, selectOption],
   )
