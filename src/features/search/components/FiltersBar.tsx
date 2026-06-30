@@ -4,6 +4,15 @@ import { Select } from '@/shared/ui/Select'
 import { useSearchStore } from '../store/searchStore'
 import { useStatusStats } from '@/features/people/hooks/useStatusStats'
 import { useDebounce } from '@/shared/hooks/useDebounce'
+import { useTranslatedOptions } from '@/shared/hooks/useTranslatedOptions'
+import {
+  AGE_RANGE_VALUES,
+  AGE_RANGE_LABEL_KEYS,
+  SORT_VALUES,
+  SORT_LABEL_KEYS,
+  PLACE_TYPE_VALUES,
+  PLACE_TYPE_LABEL_KEYS,
+} from '../constants/filterOptions'
 import type { SearchCategory, AgeRange, SortOrder, PlaceType } from '@/features/people/types/person'
 
 const CATEGORIES: ReadonlyArray<[SearchCategory, string]> = [
@@ -30,6 +39,10 @@ export function FiltersBar() {
 
   const { data: stats } = useStatusStats()
   const statuses = stats?.byStatus ?? []
+
+  const ageOptions = useTranslatedOptions(AGE_RANGE_VALUES, AGE_RANGE_LABEL_KEYS)
+  const sortOptions = useTranslatedOptions(SORT_VALUES, SORT_LABEL_KEYS)
+  const placeOptions = useTranslatedOptions(PLACE_TYPE_VALUES, PLACE_TYPE_LABEL_KEYS)
 
   // Location with debounce (like the original).
   const [loc, setLoc] = useState(location)
@@ -83,13 +96,7 @@ export function FiltersBar() {
         <span className="filters__label">{t('filters.age')}</span>
         <Select
           variant="filter"
-          options={[
-            { value: 'all', label: t('filters.anyAge') },
-            { value: 'child', label: t('filters.child') },
-            { value: 'teen', label: t('filters.teen') },
-            { value: 'adult', label: t('filters.adult') },
-            { value: 'senior', label: t('filters.senior') },
-          ]}
+          options={ageOptions}
           value={ageRange}
           onChange={(val) => setAgeRange(val as AgeRange)}
         />
@@ -99,12 +106,7 @@ export function FiltersBar() {
         <span className="filters__label">{t('filters.sortBy')}</span>
         <Select
           variant="filter"
-          options={[
-            { value: 'recent', label: t('filters.recent') },
-            { value: 'nameAsc', label: t('filters.nameAsc') },
-            { value: 'ageAsc', label: t('filters.ageAsc') },
-            { value: 'ageDesc', label: t('filters.ageDesc') },
-          ]}
+          options={sortOptions}
           value={sort}
           onChange={(val) => setSort(val as SortOrder)}
         />
@@ -114,11 +116,7 @@ export function FiltersBar() {
         <span className="filters__label">{t('filters.placeType')}</span>
         <Select
           variant="filter"
-          options={[
-            { value: 'all', label: t('filters.anyPlace') },
-            { value: 'hospital', label: t('filters.hospital') },
-            { value: 'shelter', label: t('filters.shelter') },
-          ]}
+          options={placeOptions}
           value={placeType}
           onChange={(val) => setPlaceType(val as PlaceType)}
         />
