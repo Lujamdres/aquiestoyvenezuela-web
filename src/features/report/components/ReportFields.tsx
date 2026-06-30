@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ReportForm } from '../schema/reportSchema'
 import { formatIdNumber } from '@/shared/utils/idNumber'
 import { FormField } from '@/shared/ui/FormField'
+import { TextInput } from '@/shared/ui/TextInput'
 
 interface ReportFieldsProps {
   register: UseFormRegister<ReportForm>
@@ -18,9 +19,8 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
   return (
     <>
       <FormField label={t('report.fullName')} htmlFor={`${htmlPrefix}-name`} required error={errors.name?.message}>
-        <input
+        <TextInput
           id={`${htmlPrefix}-name`}
-          className="form__input"
           placeholder={t('report.fullNamePlaceholder')}
           {...register('name')}
         />
@@ -32,9 +32,9 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
             <option value="V">V-</option>
             <option value="E">E-</option>
           </select>
-          <input
+          <TextInput
             id={`${htmlPrefix}-id`}
-            className="form__input cedula__number"
+            className="cedula__number"
             placeholder={t('report.cedulaPlaceholder')}
             inputMode="numeric"
             maxLength={12}
@@ -49,21 +49,19 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
 
       <div className="form__row">
         <FormField label={t('report.age')} htmlFor={`${htmlPrefix}-age`}>
-          <input
+          <TextInput
             id={`${htmlPrefix}-age`}
             type="number"
             min={0}
             max={120}
-            className="form__input"
             placeholder={t('report.agePlaceholder')}
             {...register('age')}
           />
         </FormField>
         <FormField label={t('report.phone')} htmlFor={`${htmlPrefix}-phone`}>
-          <input
+          <TextInput
             id={`${htmlPrefix}-phone`}
             type="tel"
-            className="form__input"
             placeholder={t('report.phonePlaceholder')}
             {...register('phone')}
           />
@@ -76,18 +74,17 @@ export function ReportFields({ register, errors, htmlPrefix }: ReportFieldsProps
       </div>
 
       <FormField label={t('report.lastLocation')} htmlFor={`${htmlPrefix}-location`}>
-        <input
+        <TextInput
           id={`${htmlPrefix}-location`}
-          className="form__input"
           placeholder={t('report.lastLocationPlaceholder')}
           {...register('location')}
         />
       </FormField>
 
       <FormField label={t('report.observations')} htmlFor={`${htmlPrefix}-notes`}>
-        <textarea
+        <TextInput
+          as="textarea"
           id={`${htmlPrefix}-notes`}
-          className="form__input form__input--textarea"
           placeholder={t('report.observationsPlaceholder')}
           {...register('notes')}
         />

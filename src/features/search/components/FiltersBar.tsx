@@ -4,6 +4,7 @@ import { useSearchStore } from '../store/searchStore'
 import { useStatusStats } from '@/features/people/hooks/useStatusStats'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { FilterChip } from '@/shared/ui/FilterChip'
+import { TextInput } from '@/shared/ui/TextInput'
 import type { SearchCategory, AgeRange, SortOrder, PlaceType } from '@/features/people/types/person'
 
 const CATEGORIES: ReadonlyArray<[SearchCategory, string]> = [
@@ -113,9 +114,9 @@ export function FiltersBar() {
 
       <div className="filters__group filters__group--wide">
         <span className="filters__label">{t('filters.specificLocation')}</span>
-        <input
+        <TextInput
+          variant="filter"
           type="text"
-          className="filters__input"
           placeholder={t('filters.locationPlaceholder')}
           value={loc}
           onChange={(e) => setLoc(e.target.value)}
