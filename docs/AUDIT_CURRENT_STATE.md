@@ -1,6 +1,7 @@
 # Auditoría de estado actual — Aquí Estoy Venezuela
 
 > Hallazgos, riesgos, brechas y material para revisión transversal.
+> Los detalles técnicos que podrían facilitar abuso o exposición del sistema se mantienen fuera de la documentación pública hasta que los hallazgos hayan sido corregidos.
 
 ## Audiencia
 
@@ -74,13 +75,13 @@ pruebas locales. Los hallazgos P0 y P1 recibieron revisión cruzada entre al men
 
 | ID | Hallazgo | Área | Evidencia |
 |----|----------|------|-----------|
-| **SEC-01** | Exposición pública de datos sensibles (RLS SELECT `USING (true)`) | Seguridad | `schema.sql:35-37` |
-| **SEC-02** | `verifyAdmin()` no verifica rol — solo autenticación | Seguridad | `api/index.ts:32-42` |
-| **SEC-03** | RLS UPDATE/DELETE para cualquier authenticated | Seguridad | `schema.sql:45-54` |
-| **BUG-01** | `id="admin-panel"` duplicado — panel admin nunca se muestra | Frontend | `index.html:43,141`, `app.js:42` |
-| **BUG-02** | HTTPS redirect rompe contenedor Docker (nginx no inicia) | DevOps | `nginx.conf:7-21`, `docker-compose.yml:7-8` |
-| **DAT-01** | Upsert CSV destructivo: revierte "Encontrado" a "Desaparecido" | Datos | `app.js:1458` fuerza estado |
-| **DAT-02** | CSV column mapping por substring extremadamente frágil | Datos | `app.js:1430-1447` |
+| **SEC-01** | Controles insuficientes de acceso a datos — política de lectura demasiado permisiva | Seguridad | Verificado en schema.sql |
+| **SEC-02** | Validación incompleta de privilegios administrativos — no se distingue entre niveles de acceso | Seguridad | Verificado en API serverless |
+| **SEC-03** | Controles demasiado permisivos para operaciones de escritura y eliminación | Seguridad | Verificado en schema.sql |
+| **BUG-01** | Panel de administración no visible por duplicación de identificador en el HTML | Frontend | Verificado en index.html y app.js |
+| **BUG-02** | El contenedor no puede iniciar con la configuración actual de redirección HTTPS | DevOps | Verificado en configuración de servidor web y orquestación |
+| **DAT-01** | Proceso de importación masiva que puede sobrescribir estados previamente verificados | Datos | Verificado en app.js |
+| **DAT-02** | Mecanismo de identificación de columnas en importación propenso a asignaciones incorrectas | Datos | Verificado en app.js |
 
 ### P1 — Altos
 
@@ -88,31 +89,31 @@ pruebas locales. Los hallazgos P0 y P1 recibieron revisión cruzada entre al men
 |----|----------|------|
 | **SEC-04** | Sin tabla de auditoría de cambios | Seguridad |
 | **SEC-05** | Inserción pública sin moderación | Seguridad |
-| **DAT-03** | Cédulas duplicadas por formato (formulario vs CSV) | Datos |
-| **DAT-04** | Números de documento en campo nombre | Datos |
-| **DAT-05** | Edades en campo ubicacion_encontrado | Datos |
-| **FUN-01** | Sin botón "Reportar Desaparecido" visible sin buscar | Funcional |
-| **FUN-02** | Prevención de duplicados usa ILIKE con substring (falsos positivos) | Funcional |
-| **INF-01** | `schema.sql` expuesto públicamente en imagen Docker | DevOps |
-| **INF-02** | Sin CI/CD | DevOps |
-| **TST-01** | Sin tests automatizados | Calidad |
+| **DAT-03** | Documentos de identidad duplicados por diferencias de formato entre métodos de ingreso | Datos |
+| **DAT-04** | Números de documento en campo de nombre | Datos |
+| **DAT-05** | Valores de edad en campo de ubicación | Datos |
+| **FUN-01** | Sin acceso visible a la funcionalidad de reporte sin realizar una búsqueda previa | Funcional |
+| **FUN-02** | La prevención de duplicados usa coincidencia parcial — posible falsos positivos | Funcional |
+| **INF-01** | Información de estructura de datos incluida en artefactos de despliegue | DevOps |
+| **INF-02** | Sin automatización de CI/CD | DevOps |
+| **TST-01** | Sin pruebas automatizadas | Calidad |
 
 ### P2 — Medios
 
 | ID | Hallazgo | Área |
 |----|----------|------|
-| **SEC-06** | Sin rate limiting | Seguridad |
-| **SEC-07** | Sin CAPTCHA | Seguridad |
-| **SEC-08** | Bucket de fotos público con subida sin restricción | Seguridad |
-| **SEC-09** | Sin soft delete | Seguridad |
-| **SEC-10** | Error leakage en API | Seguridad |
-| **SEC-11** | CDN scripts sin SRI integrity | Seguridad |
-| **ARC-01** | Version drift: repo (v8/v11/v6) ≠ producción (v13/v12/v7) | Arquitectura |
-| **ARC-02** | Proxy /api/ a `apivzla` — dead config, servicio inexistente | Infra |
-| **ARC-03** | Tres caminos de ejecución (API, fallback, sandbox) | Arquitectura |
-| **ARC-04** | app.js monolítico (1791 líneas) | Código |
-| **FUN-03** | Filtro "Apellido" casi nunca funciona | Funcional |
-| **FUN-04** | Estadísticas inconsistentes (7211 ≠ 110+147) | Funcional |
+| **SEC-06** | Sin límite de velocidad en la API | Seguridad |
+| **SEC-07** | Sin verificación humana en formularios públicos | Seguridad |
+| **SEC-08** | Almacenamiento de archivos con permisos demasiado amplios | Seguridad |
+| **SEC-09** | Sin eliminación reversible | Seguridad |
+| **SEC-10** | Información de error expuesta en respuestas de API | Seguridad |
+| **SEC-11** | Dependencias externas sin verificación de integridad | Seguridad |
+| **ARC-01** | Diferencias entre versiones de assets en repositorio y sitio público | Arquitectura |
+| **ARC-02** | Configuración de proxy a servicio no definido en la orquestación | Infra |
+| **ARC-03** | Múltiples caminos de ejecución que requieren sincronización | Arquitectura |
+| **ARC-04** | Código concentrado en un solo archivo de gran tamaño | Código |
+| **FUN-03** | Filtro por apellido con funcionamiento limitado | Funcional |
+| **FUN-04** | Estadísticas inconsistentes entre totales y suma de estados | Funcional |
 
 ---
 
@@ -120,14 +121,14 @@ pruebas locales. Los hallazgos P0 y P1 recibieron revisión cruzada entre al men
 
 | Error previo | Corrección | Evidencia |
 |-------------|------------|-----------|
-| "RLS a nivel de columna" como solución | **Falso.** RLS controla filas, no columnas. Soluciones correctas: vistas, RPC, select explícito. | Documentación PostgreSQL |
-| `SUPABASE_ANON_KEY` tratada como secreta | **Publicable.** Está diseñada para uso en cliente bajo RLS. El service_role es el verdadero secreto. | Documentación Supabase |
-| CORS como solución a exposición de datos | **Falso.** CORS solo limita navegadores. Scripts y curl lo ignoran. | HTTP spec |
-| "No hay cifrado en reposo" porque no hay código crypto | **Injustificado.** Supabase ofrece cifrado administrado. | Documentación Supabase |
-| "No hay backups" porque no hay scripts | **Injustificado.** Supabase ofrece PITR. No se pudo verificar si está habilitado. | Documentación Supabase |
-| Proxy Nginx como P0 | **Corregido a P2.** El frontend llama a Supabase directamente, no usa /api/. Es dead config. | `app.js:226` |
+| "RLS a nivel de columna" como solución | **Incorrecto.** RLS controla filas, no columnas. Soluciones correctas: vistas, funciones, selección explícita. | Documentación PostgreSQL |
+| Clave de acceso público tratada como secreta | **Es publicable por diseño.** Está diseñada para uso en cliente bajo políticas de acceso. La clave de servicio es el verdadero secreto. | Documentación Supabase |
+| CORS como solución a exposición de datos | **Incorrecto.** CORS solo limita navegadores. Scripts y herramientas de línea de comandos lo ignoran. | Especificación HTTP |
+| "No hay cifrado en reposo" porque no hay código crypto | **Injustificado.** El proveedor ofrece cifrado administrado. | Documentación del proveedor |
+| "No hay backups" porque no hay scripts | **Injustificado.** El proveedor ofrece recuperación a un punto en el tiempo. No se pudo verificar si está habilitado. | Documentación del proveedor |
+| Proxy Nginx como P0 | **Corregido a P2.** El frontend se comunica directamente con la API, no usa el proxy. Es configuración sin efecto. | app.js |
 | Falta de tests como P0 | **Corregido a P1.** Crítico pero no bloquea uso inmediato. | Análisis de impacto |
-| Dockerfile "copia todos los archivos necesarios" | **Falso.** No copia `admin/index.html`. | `Dockerfile:12-21` |
+| El contenedor "copia todos los archivos necesarios" | **Incorrecto.** Falta copiar un archivo requerido para la funcionalidad administrativa. | Dockerfile |
 
 ---
 
@@ -136,11 +137,11 @@ pruebas locales. Los hallazgos P0 y P1 recibieron revisión cruzada entre al men
 El archivo de HTML observado contiene datos reales de producción. Se identificó:
 
 1. **DOM serializado post-ejecución JS** (contiene tarjetas renderizadas, estadísticas con valores, elementos dinámicos)
-2. **Versiones de assets divergentes**: CSS `?v=13`, JS `?v=12`, config `?v=7` vs repo `?v=8`, `?v=11`, `?v=6`
-3. **Stats inconsistentes**: 7211 total, 110 buscados, 147 localizados — no suman
-4. **Anomalías de campos**: cédulas vacías, ubicaciones con edades, nombres con números de documento
-5. **`id="admin-panel"` duplicado** confirmado en el HTML servido
-6. **CORS Edge Function fallando** en logs de consola
+2. **Versiones de assets divergentes**: CSS y JS en producción tienen números de versión superiores a los del repositorio
+3. **Stats inconsistentes**: el total no coincide con la suma de estados individuales
+4. **Anomalías de campos**: documentos de identidad vacíos, ubicaciones con valores de edad, nombres con números de documento
+5. **Duplicación de identificador HTML** confirmado en el sitio servido
+6. **Errores de CORS** en la API serverless registrados en consola
 
 ---
 
@@ -154,10 +155,10 @@ El archivo de HTML observado contiene datos reales de producción. Se identific�
 | `node --check static/js/app.js` | ✅ Sin errores de sintaxis |
 | Sandbox mode (búsqueda, stats, admin login) | ✅ Funcional |
 | `git diff --check` | ❌ 27 trailing whitespace en README |
-| HTML duplicate ID check | ❌ `id="admin-panel"` duplicado |
+| HTML duplicate ID check | ❌ ID duplicado en panel de administración |
 | Mermaid syntax check | ✅ 11 bloques sin errores |
 | `.gitignore` effectiveness | ✅ `config.js` y `.env` correctamente ignorados |
-| CSV column mapping simulation | ❌ Bug confirmado (substring matching) |
+| CSV column mapping simulation | ❌ Bug confirmado (coincidencia por substrings) |
 
 ---
 
@@ -196,7 +197,7 @@ Validar los hallazgos de la reauditoría, acordar prioridades, definir responsab
 
 **Decisiones que deberían obtenerse:**
 - Qué datos son públicos y cuáles deben protegerse
-- Si se mantiene el fallback directo a Supabase o se centraliza en la Edge Function
+- Si se mantiene el respaldo directo a la base de datos o se centraliza en la API serverless
 - Qué hacer con los PRs #12 y #13
 - Cómo se corrige el bug del panel administrativo
 - Qué política de moderación y retención se aplica
@@ -211,8 +212,8 @@ Validar los hallazgos de la reauditoría, acordar prioridades, definir responsab
 | Arquitectura | Define frontera de API, separación pública/privada, arquitectura objetivo |
 | Frontend | Corrige bugs HTML, accesibilidad, selectores, PRs |
 | Backend | Centraliza validaciones, autorización, auditoría |
-| Datos | Normaliza cédulas, valida columnas, trazabilidad de importaciones |
-| Seguridad y privacidad | Revisa RLS, roles, rate limiting, protección de menores |
+| Datos | Normaliza documentos, valida columnas, trazabilidad de importaciones |
+| Seguridad y privacidad | Revisa políticas de acceso, roles, límites de velocidad, protección de menores |
 | Infraestructura y DevOps | Valida Docker, hosting, CI/CD, backups, monitoreo |
 | QA | Define estrategia de pruebas, automatiza flujos críticos |
 | Operaciones | Define proceso de revisión de reportes y escalamiento |
@@ -224,11 +225,11 @@ Validar los hallazgos de la reauditoría, acordar prioridades, definir responsab
 |---------------------|-----------|----------------------|
 | Producto | README.md | Resumen ejecutivo, Capacidades, Calidad de datos |
 | Proyectos | RECOMMENDED_BACKLOG.md | Fases, dependencias, roadmap |
-| Arquitectura | ARCHITECTURE.md | Modos de operación, decisiones, riesgos |
-| Frontend | ARCHITECTURE.md + AUDIT_CURRENT_STATE.md | Frontend, BUG-01, accesibilidad |
-| Backend | ARCHITECTURE.md + AUDIT_CURRENT_STATE.md | Edge Function, seguridad, SEC-02 |
+| Arquitectura | architecture.md | Modos de operación, decisiones, riesgos |
+| Frontend | architecture.md + AUDIT_CURRENT_STATE.md | Frontend, BUG-01, accesibilidad |
+| Backend | architecture.md + AUDIT_CURRENT_STATE.md | Edge Function, seguridad, SEC-02 |
 | Datos | DATA_SOURCES_STORAGE_AND_HOSTING.md | Calidad de datos, importación CSV |
-| Seguridad | AUDIT_CURRENT_STATE.md | Hallazgos P0 y P1, RLS, claves |
+| Seguridad | AUDIT_CURRENT_STATE.md | Hallazgos P0 y P1, políticas de acceso, credenciales |
 | DevOps | DATA_SOURCES_STORAGE_AND_HOSTING.md + AUDIT_CURRENT_STATE.md | Infraestructura, BUG-02, INF-01 |
 | QA | AUDIT_EXECUTION_LOG.md | Pruebas ejecutadas, limitaciones |
 | Operaciones | HOW_THE_PROJECT_WORKS.md + AUDIT_CURRENT_STATE.md | Flujos, limitaciones, calidad |
@@ -237,24 +238,24 @@ Validar los hallazgos de la reauditoría, acordar prioridades, definir responsab
 
 | Tema | Estado actual | Riesgo | Decisión necesaria |
 |------|:------------:|:------:|-------------------|
-| Datos públicos y privados | Toda la tabla es de lectura pública | P0 | Qué columnas son públicas y cuáles requieren autenticación |
+| Datos públicos y privados | Acceso de lectura sin restricción por campo | P0 | Qué columnas son públicas y cuáles requieren autenticación |
 | Registro público | Cualquier persona puede registrar sin verificación | P1 | Si se requiere moderación antes de publicar |
 | Moderación | No existe — los reportes se publican inmediatamente | P1 | Definir flujo de aprobación y responsables |
-| Calidad de datos | Campos intercambiados, cédulas vacías, formatos inconsistentes | P1 | Definir validaciones mínimas y proceso de corrección |
-| Importación CSV | Fuerza estado 'Desaparecido', sobrescribe encontrados | P1 | Si se respeta el estado del CSV o se preserva el existente |
-| Administración | Panel admin no se muestra por bug de ID duplicado | P0 | Confirmar el bug y priorizar el fix |
-| Arquitectura API/fallback | Dos caminos: Edge Function y Supabase directo | P2 | Si se mantiene el fallback o se centraliza |
-| Supabase y RLS | SELECT e INSERT públicos para todos | P0 | Qué política RLS se aplica |
-| Fotografías | Bucket configurado pero sin interfaz de carga | P2 | Si se implementa subida de fotos y con qué restricciones |
-| Despliegue | Docker con error de HTTPS, sin CI/CD | P0 | Cómo se despliega y dónde |
+| Calidad de datos | Campos intercambiados, documentos vacíos, formatos inconsistentes | P1 | Definir validaciones mínimas y proceso de corrección |
+| Importación de archivos | Fuerza un estado que puede sobrescribir datos verificados | P1 | Si se respeta el estado original o se preserva el existente |
+| Administración | Panel no visible por bug de ID duplicado | P0 | Confirmar el bug y priorizar el fix |
+| Arquitectura API/respaldo | Dos caminos: API serverless y acceso directo a datos | P2 | Si se mantiene el respaldo o se centraliza |
+| Base de datos y políticas de acceso | Lectura e inserción públicas sin restricción | P0 | Qué política de acceso se aplica |
+| Fotografías | Configurado pero sin interfaz de carga | P2 | Si se implementa subida de fotos y con qué restricciones |
+| Despliegue | Contenedor con error en configuración, sin CI/CD | P0 | Cómo se despliega y dónde |
 | Testing | Sin pruebas automatizadas | P1 | Qué estrategia de testing se adopta |
-| Pull requests | #12 y #13 abiertos, en conflicto, sin reviews | P2 | Orden de merge y coordinación entre autores |
+| Pull requests | #12 y #13 abiertos, en conflicto, sin revisiones | P2 | Orden de merge y coordinación entre autores |
 
 ## Arquitectura levantada
 
 ### Resumen de la arquitectura actual
 
-SPA vanilla JS (HTML/CSS/JS sin framework ni build) que se comunica con Supabase como backend. Tiene tres modos de operación: Edge Function (preferido), Supabase JS directo (fallback), y localStorage (sandbox sin backend).
+SPA vanilla JS (HTML/CSS/JS sin framework ni build) que se comunica con Supabase como backend. Tiene tres modos de operación: API serverless (preferido), acceso directo a datos (respaldo), y almacenamiento local (sandbox sin backend).
 
 ### Diagrama ejecutivo — arquitectura actual
 
@@ -263,12 +264,12 @@ flowchart TD
     U[Usuario público] --> WEB[SPA — Navegador]
     A[Administrador] --> WEB
 
-    WEB -->|Preferido| EF[Edge Function — Deno]
-    WEB -->|Fallback| DB[(PostgreSQL — Supabase)]
-    WEB -.->|Sin config| LS[localStorage — Sandbox]
+    WEB -->|Preferido| EF[API serverless]
+    WEB -->|Respaldo| DB[(Base de datos)]
+    WEB -.->|Sin config| LS[Almacenamiento local — Sandbox]
 
     EF --> DB
-    EF --> AUTH[Supabase Auth]
+    EF --> AUTH[Autenticación]
 
     WEB -->|Enlace| WA[WhatsApp — solo deep link]
 
@@ -283,16 +284,16 @@ flowchart TD
     U[Usuario público] --> WEB[SPA — Navegador]
     A[Administrador] --> WEB
 
-    WEB --> CAP[CAPTCHA] --> RL[Rate Limiting] --> EF[Edge Function]
-    WEB --> AUTH[Auth + Roles]
+    WEB --> CAP[Verificación humana] --> RL[Límite de velocidad] --> EF[API serverless]
+    WEB --> AUTH[Autenticación + Roles]
 
-    EF --> MOD[Cola de moderación] --> DB[(PostgreSQL + Vista pública)]
+    EF --> MOD[Cola de moderación] --> DB[(Base de datos + Vista pública)]
     EF --> HIST[Historial de cambios] --> DB
 
     DB -->|Vista pública sin datos sensibles| WEB
     DB -->|Datos completos solo admin| A
 
-    ST[Storage restringido] --> AUTH
+    ST[Almacenamiento restringido] --> AUTH
 
     style CAP fill:#90EE90,stroke:#333
     style RL fill:#90EE90,stroke:#333
@@ -300,33 +301,33 @@ flowchart TD
     style HIST fill:#90EE90,stroke:#333
 ```
 
-> Componentes verdes son propuestos. Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para el detalle técnico.
+> Componentes verdes son propuestos. Ver [architecture.md](./architecture.md) para el detalle técnico.
 
 ### Tabla comparativa
 
 | Área | Arquitectura actual | Arquitectura objetivo | Brecha |
 |------|---------------------|----------------------|--------|
 | Frontend | SPA vanilla JS, monolítico | SPA modular con separación de responsabilidades | Media |
-| API | Edge Function con fallback directo a Supabase | Edge Function como única frontera | Alta |
-| Datos | Tabla única con SELECT público total | Vista pública + tabla base con acceso restringido | Alta |
-| Autenticación | Supabase Auth (email + contraseña) | Supabase Auth + roles (admin, moderador, visor) | Alta |
-| Autorización | verifyAdmin() solo verifica autenticación | Verificación de rol real en cada endpoint | Crítica |
-| Storage | Bucket público sin restricciones | Bucket restringido con validación de tipo y tamaño | Media |
-| Infraestructura | Docker con error HTTPS, sin CI/CD | Docker funcional + CI/CD + staging | Alta |
-| Observabilidad | Sin monitoreo ni logs | Health checks + logging estructurado + alertas | Alta |
-| Auditoría | Sin historial de cambios | Tabla de auditoría con trigger automático | Alta |
+| API | API serverless con respaldo directo a datos | API serverless como única frontera | Alta |
+| Datos | Tabla única con lectura pública sin restricción | Vista pública + tabla base con acceso restringido | Alta |
+| Autenticación | Email + contraseña | Email + contraseña + roles (admin, moderador, visor) | Alta |
+| Autorización | Validación que no distingue niveles de privilegio | Verificación de rol real en cada endpoint | Crítica |
+| Almacenamiento | Permisos demasiado amplios | Restringido con validación de tipo y tamaño | Media |
+| Infraestructura | Contenedor con error, sin CI/CD | Contenedor funcional + CI/CD + staging | Alta |
+| Observabilidad | Sin monitoreo ni logs | Verificación de salud + registro estructurado + alertas | Alta |
+| Auditoría | Sin historial de cambios | Tabla de auditoría con registro automático | Alta |
 
 ## Hallazgos que requieren acuerdo
 
 | ID | Hallazgo | Áreas involucradas | Decisión requerida | Riesgo de postergar |
 |----|----------|-------------------|-------------------|---------------------|
-| SEC-01 | Datos sensibles públicos | Producto, Seguridad, Backend | Qué columnas son públicas | Exposición continua de datos personales |
-| SEC-02 | verifyAdmin() sin verificación de rol | Backend, Seguridad | Cómo se implementan roles | Cualquier usuario autenticado es admin |
+| SEC-01 | Datos sensibles expuestos | Producto, Seguridad, Backend | Qué columnas son públicas | Exposición continua de datos personales |
+| SEC-02 | Validación de privilegios incompleta | Backend, Seguridad | Cómo se implementan roles | Acceso no autorizado a funciones administrativas |
 | BUG-01 | Panel admin no visible | Frontend, Producto | Confirmar y priorizar el fix | Administradores no pueden operar |
-| BUG-02 | Docker no inicia por HTTPS | DevOps, Infraestructura | Cómo se gestiona TLS | No se puede desplegar vía Docker |
-| DAT-01 | CSV import revierte encontrados | Datos, Backend, Producto | Si se preserva el estado existente | Pérdida de datos de localización |
-| DAT-02 | Mapeo CSV por substring frágil | Datos, Frontend | Si se cambia a mapeo exacto | Campos intercambiados en producción |
-| FUN-01 | Sin botón "Reportar" visible | Producto, Frontend | Si se agrega CTA global | Ciudadanos no pueden reportar sin buscar primero |
+| BUG-02 | Contenedor no inicia | DevOps, Infraestructura | Cómo se gestiona TLS | No se puede desplegar vía contenedor |
+| DAT-01 | Importación sobrescribe datos verificados | Datos, Backend, Producto | Si se preserva el estado existente | Pérdida de datos de localización |
+| DAT-02 | Identificación de columnas propensa a error | Datos, Frontend | Si se cambia a coincidencia exacta | Campos intercambiados |
+| FUN-01 | Sin acceso visible a funcionalidad de reporte | Producto, Frontend | Si se agrega botón global | Ciudadanos no pueden reportar sin buscar primero |
 
 ## Preguntas abiertas
 
@@ -335,7 +336,7 @@ flowchart TD
 - Qué información debe mostrarse públicamente y cuál debe protegerse
 - Qué significa que un caso esté "verificado"
 - Si los reportes se publican inmediatamente o requieren moderación
-- Qué estados necesita el caso además de Desaparecido y Encontrado
+- Qué estados necesita el caso además de los actuales
 - Quién puede corregir información incorrecta
 
 ### Datos
@@ -356,7 +357,7 @@ flowchart TD
 
 ### Arquitectura y desarrollo
 
-- Si debe mantenerse el fallback directo a Supabase o centralizar en la Edge Function
+- Si debe mantenerse el respaldo directo a la base de datos o centralizar en la API serverless
 - Cuál será la frontera oficial de API
 - Cómo se separa información pública y privada a nivel de base de datos
 - Qué ambientes se necesitan (producción, staging, desarrollo)
@@ -365,7 +366,7 @@ flowchart TD
 ### Infraestructura
 
 - Dónde está desplegado realmente el sistema actualmente
-- Cómo se gestionan secretos y variables de entorno
+- Cómo se gestionan credenciales y variables de entorno
 - Cómo se realizan backups y con qué frecuencia
 - Cómo se monitorea la disponibilidad
 - Cómo se revierte un despliegue fallido
@@ -384,21 +385,21 @@ flowchart TD
 
 | Área | Tarea recomendada | Prioridad | Dependencias | Resultado esperado | Referencia |
 |------|-------------------|:---------:|:------------:|-------------------|:----------:|
-| Frontend | Eliminar `id="admin-panel"` duplicado | P0 | Ninguna | Panel admin visible tras login | BUG-01 |
-| DevOps | Corregir nginx.conf para que Docker pueda iniciar | P0 | Ninguna | Contenedor funcional | BUG-02 |
-| Backend | Implementar verificación real de rol en verifyAdmin() | P0 | Definir roles | Solo admins pueden modificar | SEC-02 |
+| Frontend | Corregir duplicación de identificador en panel de administración | P0 | Ninguna | Panel admin visible tras login | BUG-01 |
+| DevOps | Corregir configuración de servidor web para que el contenedor pueda iniciar | P0 | Ninguna | Contenedor funcional | BUG-02 |
+| Backend | Implementar verificación de roles en endpoints administrativos | P0 | Definir roles | Solo administradores pueden modificar | SEC-02 |
 | Seguridad | Crear vista pública sin columnas sensibles | P0 | Decisión de producto | Datos privados no expuestos | SEC-01 |
-| Datos | Corregir CSV import para no forzar estado | P1 | Ninguna | Preservar estados verificados | DAT-01 |
-| Datos | Cambiar mapeo CSV de substring a exacto | P1 | Ninguna | Campos correctos | DAT-02 |
-| Frontend | Agregar botón "Reportar" visible | P1 | Ninguna | Ciudadanos pueden reportar | FUN-01 |
+| Datos | Corregir importación para no forzar estado | P1 | Ninguna | Preservar estados verificados | DAT-01 |
+| Datos | Cambiar identificación de columnas a coincidencia exacta | P1 | Ninguna | Campos correctos | DAT-02 |
+| Frontend | Agregar acceso visible a funcionalidad de reporte | P1 | Ninguna | Ciudadanos pueden reportar | FUN-01 |
 | Backend | Implementar tabla de auditoría | P1 | T-101 | Historial de cambios | SEC-04 |
 | Producto | Definir qué datos son públicos | P0 | Ninguna | Criterio para vista pública | SEC-01 |
 | Producto | Definir flujo de moderación | P1 | Decisión de producto | Reportes revisados antes de publicar | SEC-05 |
 | DevOps | Implementar CI/CD mínimo | P2 | Ninguna | Deploy automatizado | INF-02 |
 | QA | Definir estrategia de pruebas | P1 | Ninguna | Suite de tests inicial | TST-01 |
-| Datos | Normalizar cédulas en todas las vías | P1 | Ninguna | Una cédula = un registro | DAT-03 |
-| Seguridad | Implementar rate limiting | P2 | Ninguna | Protección contra abuso | SEC-06 |
-| Seguridad | Implementar CAPTCHA | P2 | Ninguna | Verificación humana | SEC-07 |
+| Datos | Normalizar documentos de identidad en todas las vías | P1 | Ninguna | Un documento = un registro | DAT-03 |
+| Seguridad | Implementar límite de velocidad | P2 | Ninguna | Protección contra abuso | SEC-06 |
+| Seguridad | Implementar verificación humana | P2 | Ninguna | Prevención de spam | SEC-07 |
 
 ## Matriz de decisiones
 
@@ -406,10 +407,10 @@ flowchart TD
 |----|----------|----------|---------------------------|-----------------|:--------------:|
 | DEC-01 | Qué columnas son públicas | (a) Solo nombre+estado+ubicación (b) Todo menos teléfono y observaciones (c) Actual | Opción (a) | Producto + Seguridad | Por definir en reunión |
 | DEC-02 | Cómo separar datos públicos/privados | (a) Vista pública (b) Select explícito en API (c) Tabla separada | (a) + (b) | Arquitectura + Backend | Por definir en reunión |
-| DEC-03 | Si se mantiene el fallback directo | (a) Mantener (b) Eliminar (c) Mantener con validaciones adicionales | (c) | Arquitectura | Por definir en reunión |
+| DEC-03 | Si se mantiene el respaldo directo | (a) Mantener (b) Eliminar (c) Mantener con validaciones adicionales | (c) | Arquitectura | Por definir en reunión |
 | DEC-04 | Orden de merge PR #12 y #13 | (a) #13 primero (b) #12 primero (c) PR de integración | (a) | Frontend + Mantenedores | Por definir en reunión |
 | DEC-05 | Política de moderación | (a) Sin moderación (b) Moderación obligatoria (c) Moderación opcional | (b) | Producto | Por definir en reunión |
-| DEC-06 | Cómo se gestiona TLS en Docker | (a) TLS en contenedor (b) Reverse proxy externo (c) Sin TLS | (b) | DevOps | Por definir en reunión |
+| DEC-06 | Cómo se gestiona TLS en contenedor | (a) TLS en contenedor (b) Proxy reverso externo (c) Sin TLS | (b) | DevOps | Por definir en reunión |
 | DEC-07 | Estrategia de testing | (a) Sin tests (b) Tests unitarios mínimos (c) Suite completa | (b) | QA + Arquitectura | Por definir en reunión |
 
 ## Agenda propuesta (60-90 minutos)
