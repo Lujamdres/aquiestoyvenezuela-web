@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { Modal } from '@/shared/ui/Modal'
 import { Select } from '@/shared/ui/Select'
+import { Button } from '@/shared/ui/Button'
+import { FormField } from '@/shared/ui/FormField'
+import { TextInput } from '@/shared/ui/TextInput'
 import { useModalStore } from '@/app/modalStore'
 import { useUpdatePersonStatus } from '@/features/people/hooks/usePersonMutations'
 import { useTranslatedOptions } from '@/shared/hooks/useTranslatedOptions'
@@ -80,13 +83,11 @@ export function StatusModal() {
   return (
     <Modal open title={t('status.title')} onClose={close}>
       <form className="form" onSubmit={onSubmit}>
-        <div className="form__group">
-          <label>{t('status.person')}</label>
-          <input className="form__input form__input--readonly" value={person.name} readOnly />
-        </div>
+        <FormField label={t('status.person')}>
+          <TextInput value={person.name} readOnly />
+        </FormField>
 
-        <div className="form__group">
-          <label htmlFor="status-select">{t('status.label')} *</label>
+        <FormField label={t('status.label')} htmlFor="status-select" required>
           <Controller
             control={control}
             name="status"
@@ -101,14 +102,13 @@ export function StatusModal() {
               />
             )}
           />
-        </div>
+        </FormField>
 
         {status === 'Encontrado' && (
           <div className="form__group">
             <label htmlFor="status-location">{t('status.whereFound')} *</label>
-            <input
+            <TextInput
               id="status-location"
-              className="form__input"
               placeholder={t('status.whereFoundPlaceholder')}
               {...register('foundLocation')}
             />
@@ -119,9 +119,8 @@ export function StatusModal() {
             <label htmlFor="status-by" className="form__label-spaced">
               {t('status.foundBy')} *
             </label>
-            <input
+            <TextInput
               id="status-by"
-              className="form__input"
               placeholder={t('status.foundByPlaceholder')}
               {...register('foundBy')}
             />
@@ -147,9 +146,9 @@ export function StatusModal() {
                   />
                 )}
               />
-              <input
+              <TextInput
                 id="status-by-id"
-                className="form__input cedula__number"
+                className="cedula__number"
                 placeholder={t('status.foundByCedulaPlaceholder')}
                 inputMode="numeric"
                 maxLength={12}
@@ -167,12 +166,12 @@ export function StatusModal() {
         )}
 
         <div className="form__footer">
-          <button type="button" className="btn btn--secondary" onClick={close}>
+          <Button variant="secondary" onClick={close}>
             {t('report.cancel')}
-          </button>
-          <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+          </Button>
+          <Button variant="primary" type="submit" disabled={isSubmitting}>
             {t('status.save')}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

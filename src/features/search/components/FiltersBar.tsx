@@ -13,6 +13,8 @@ import {
   PLACE_TYPE_VALUES,
   PLACE_TYPE_LABEL_KEYS,
 } from '../constants/filterOptions'
+import { FilterChip } from '@/shared/ui/FilterChip'
+import { TextInput } from '@/shared/ui/TextInput'
 import type { SearchCategory, AgeRange, SortOrder, PlaceType } from '@/features/people/types/person'
 
 const CATEGORIES: ReadonlyArray<[SearchCategory, string]> = [
@@ -57,14 +59,13 @@ export function FiltersBar() {
         <span className="filters__label">{t('filters.findBy')}</span>
         <div className="filters__chips">
           {CATEGORIES.map(([value, label]) => (
-            <button
+            <FilterChip
               key={value}
-              type="button"
-              className={`filters__chip ${category === value ? 'filters__chip--active' : ''}`}
+              active={category === value}
               onClick={() => setCategory(value)}
             >
               {t(label)}
-            </button>
+            </FilterChip>
           ))}
         </div>
       </div>
@@ -72,22 +73,13 @@ export function FiltersBar() {
       <div className="filters__group">
         <span className="filters__label">{t('filters.status')}</span>
         <div className="filters__chips">
-          <button
-            type="button"
-            className={`filters__chip ${status === 'all' ? 'filters__chip--active' : ''}`}
-            onClick={() => setStatus('all')}
-          >
+          <FilterChip active={status === 'all'} onClick={() => setStatus('all')}>
             {t('filters.statusAll')}
-          </button>
+          </FilterChip>
           {statuses.map(({ status: value }) => (
-            <button
-              key={value}
-              type="button"
-              className={`filters__chip ${status === value ? 'filters__chip--active' : ''}`}
-              onClick={() => setStatus(value)}
-            >
+            <FilterChip key={value} active={status === value} onClick={() => setStatus(value)}>
               {value}
-            </button>
+            </FilterChip>
           ))}
         </div>
       </div>
@@ -124,9 +116,9 @@ export function FiltersBar() {
 
       <div className="filters__group filters__group--wide">
         <span className="filters__label">{t('filters.specificLocation')}</span>
-        <input
+        <TextInput
+          variant="filter"
           type="text"
-          className="filters__input"
           placeholder={t('filters.locationPlaceholder')}
           value={loc}
           onChange={(e) => setLoc(e.target.value)}
