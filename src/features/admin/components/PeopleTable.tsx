@@ -15,6 +15,7 @@ import { useAdminPeople } from '../hooks/useAdminPeople'
 import { useModalStore } from '@/app/modalStore'
 import { formatDate } from '@/shared/utils/date'
 import { Button } from '@/shared/ui/Button'
+import { TextInput } from '@/shared/ui/TextInput'
 
 export function PeopleTable() {
   const { t } = useTranslation()
@@ -79,8 +80,8 @@ export function PeopleTable() {
   return (
     <div className="admin__card">
       <h4>{t('admin.tableTitle')}</h4>
-      <input
-        className="filters__input"
+      <TextInput
+        variant="filter"
         style={{ maxWidth: 320, margin: '0.75rem 0' }}
         placeholder={t('admin.tableSearch')}
         value={globalFilter}

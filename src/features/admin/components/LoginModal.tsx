@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '@/shared/ui/Modal'
 import { Button } from '@/shared/ui/Button'
 import { FormField } from '@/shared/ui/FormField'
+import { TextInput } from '@/shared/ui/TextInput'
 import { useModalStore } from '@/app/modalStore'
 import { useAuthStore } from '../store/authStore'
 import { loginSchema, type LoginForm } from '../schema/loginSchema'
@@ -47,19 +48,17 @@ export function LoginModal() {
     <Modal open={open} title={t('login.title')} onClose={close}>
       <form className="form" onSubmit={onSubmit}>
         <FormField label={t('login.email')} htmlFor="login-email" error={errors.email?.message}>
-          <input
+          <TextInput
             id="login-email"
             type="email"
-            className="form__input"
             placeholder={t('login.emailPlaceholder')}
             {...register('email')}
           />
         </FormField>
         <FormField label={t('login.password')} htmlFor="login-password" error={errors.password?.message}>
-          <input
+          <TextInput
             id="login-password"
             type="password"
-            className="form__input"
             placeholder={t('login.passwordPlaceholder')}
             {...register('password')}
           />

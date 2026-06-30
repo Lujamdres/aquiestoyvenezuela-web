@@ -6,6 +6,7 @@ import { toast } from 'react-toastify'
 import { Modal } from '@/shared/ui/Modal'
 import { Button } from '@/shared/ui/Button'
 import { FormField } from '@/shared/ui/FormField'
+import { TextInput } from '@/shared/ui/TextInput'
 import { useModalStore } from '@/app/modalStore'
 import { useUpdatePersonStatus } from '@/features/people/hooks/usePersonMutations'
 import { statusSchema, type StatusForm } from '../schema/statusSchema'
@@ -73,7 +74,7 @@ export function StatusModal() {
     <Modal open title={t('status.title')} onClose={close}>
       <form className="form" onSubmit={onSubmit}>
         <FormField label={t('status.person')}>
-          <input className="form__input form__input--readonly" value={person.name} readOnly />
+          <TextInput value={person.name} readOnly />
         </FormField>
 
         <FormField label={t('status.label')} htmlFor="status-select" required>
@@ -86,9 +87,8 @@ export function StatusModal() {
         {status === 'Encontrado' && (
           <div className="form__group">
             <label htmlFor="status-location">{t('status.whereFound')} *</label>
-            <input
+            <TextInput
               id="status-location"
-              className="form__input"
               placeholder={t('status.whereFoundPlaceholder')}
               {...register('foundLocation')}
             />
@@ -99,9 +99,8 @@ export function StatusModal() {
             <label htmlFor="status-by" className="form__label-spaced">
               {t('status.foundBy')} *
             </label>
-            <input
+            <TextInput
               id="status-by"
-              className="form__input"
               placeholder={t('status.foundByPlaceholder')}
               {...register('foundBy')}
             />
@@ -115,9 +114,9 @@ export function StatusModal() {
                 <option value="V">V-</option>
                 <option value="E">E-</option>
               </select>
-              <input
+              <TextInput
                 id="status-by-id"
-                className="form__input cedula__number"
+                className="cedula__number"
                 placeholder={t('status.foundByCedulaPlaceholder')}
                 inputMode="numeric"
                 maxLength={12}
