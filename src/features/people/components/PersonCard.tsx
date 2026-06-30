@@ -4,8 +4,10 @@ import type { Person } from '../types/person'
 import { useAuthStore } from '@/features/admin/store/authStore'
 import { useModalStore } from '@/app/modalStore'
 import { useDeletePerson } from '../hooks/usePersonMutations'
-import { formatDate, getInitials } from '@/shared/utils/date'
-import { statusBadgeClass } from '@/shared/utils/status'
+import { formatDate } from '@/shared/utils/date'
+import { Button } from '@/shared/ui/Button'
+import { StatusBadge } from '@/shared/ui/StatusBadge'
+import { Avatar } from '@/shared/ui/Avatar'
 
 export function PersonCard({ person }: { person: Person }) {
   const { t } = useTranslation()
@@ -13,7 +15,6 @@ export function PersonCard({ person }: { person: Person }) {
   const openDetails = useModalStore((s) => s.openDetails)
   const openStatus = useModalStore((s) => s.openStatus)
   const del = useDeletePerson()
-  const initials = getInitials(person.name)
 
   const onDelete = () => {
     if (!window.confirm(t('toast.confirmDelete', { nombre: person.name }))) return
@@ -25,23 +26,14 @@ export function PersonCard({ person }: { person: Person }) {
 
   return (
     <div className="card" onClick={() => openDetails(person)}>
-      <div className={`card__image ${person.photoUrl ? '' : 'card__image--placeholder'}`}>
-        {person.photoUrl ? (
-          <img src={person.photoUrl} alt={person.name} />
-        ) : (
-          <span className="card__initials">{initials}</span>
-        )}
-      </div>
+      <Avatar name={person.name} photoUrl={person.photoUrl} />
 
       <div className="card__body">
         <h3 className="card__name" title={person.name}>
           {person.name}
         </h3>
         <div className="card__badges">
-          <span className={`card__status ${statusBadgeClass(person.status)}`}>{person.status}</span>
-          {person.isMinor && (
-            <span className="card__status card__status--minor">🧒 {t('card.minor')}</span>
-          )}
+          <StatusBadge status={person.status} isMinor={person.isMinor} />
         </div>
 
         {person.idNumber && (
@@ -82,26 +74,26 @@ export function PersonCard({ person }: { person: Person }) {
         </p>
         {isAdmin && (
           <div className="card__actions">
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={(e) => {
                 e.stopPropagation()
                 openStatus(person)
               }}
             >
               {t('card.updateStatus')}
-            </button>
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={(e) => {
                 e.stopPropagation()
                 onDelete()
               }}
             >
               {t('card.delete')}
-            </button>
+            </Button>
           </div>
         )}
       </div>

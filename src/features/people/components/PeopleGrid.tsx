@@ -6,6 +6,7 @@ import { EmptyState } from './EmptyState'
 import { InlineReportForm } from './InlineReportForm'
 import { LoadMore } from './LoadMore'
 import { SpinnerIcon } from '@/shared/ui/Icons'
+import { EmptyState as EmptyStateShell } from '@/shared/ui/EmptyState'
 
 export function PeopleGrid() {
   const { t } = useTranslation()
@@ -14,18 +15,18 @@ export function PeopleGrid() {
 
   if (isLoading) {
     return (
-      <div className="empty-state">
+      <EmptyStateShell>
         <SpinnerIcon size={28} />
         <p style={{ marginTop: '0.75rem' }}>{t('search.loading')}</p>
-      </div>
+      </EmptyStateShell>
     )
   }
 
   if (isError) {
     return (
-      <div className="empty-state">
+      <EmptyStateShell>
         <p>{t('toast.errorQuery')}</p>
-      </div>
+      </EmptyStateShell>
     )
   }
 

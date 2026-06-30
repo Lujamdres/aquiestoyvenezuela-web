@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useSearchStore } from '../store/searchStore'
 import { ListIcon } from '@/shared/ui/Icons'
+import { Button } from '@/shared/ui/Button'
 
 export function ToggleList() {
   const { t } = useTranslation()
@@ -24,10 +25,10 @@ export function ToggleList() {
 
   return (
     <div className="toggle-list">
-      <button type="button" className="btn btn--secondary" onClick={onToggle}>
+      <Button variant="secondary" onClick={onToggle}>
         <ListIcon className="btn__icon" />
         {showingFullList ? t('search.hideList') : t('search.toggleList')}
-      </button>
+      </Button>
     </div>
   )
 }

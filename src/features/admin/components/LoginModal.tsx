@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '@/shared/ui/Modal'
+import { Button } from '@/shared/ui/Button'
+import { FormField } from '@/shared/ui/FormField'
+import { TextInput } from '@/shared/ui/TextInput'
 import { useModalStore } from '@/app/modalStore'
 import { useAuthStore } from '../store/authStore'
 import { loginSchema, type LoginForm } from '../schema/loginSchema'
@@ -44,28 +47,22 @@ export function LoginModal() {
   return (
     <Modal open={open} title={t('login.title')} onClose={close}>
       <form className="form" onSubmit={onSubmit}>
-        <div className="form__group">
-          <label htmlFor="login-email">{t('login.email')}</label>
-          <input
+        <FormField label={t('login.email')} htmlFor="login-email" error={errors.email?.message}>
+          <TextInput
             id="login-email"
             type="email"
-            className="form__input"
             placeholder={t('login.emailPlaceholder')}
             {...register('email')}
           />
-          {errors.email && <span className="form__error">{errors.email.message}</span>}
-        </div>
-        <div className="form__group">
-          <label htmlFor="login-password">{t('login.password')}</label>
-          <input
+        </FormField>
+        <FormField label={t('login.password')} htmlFor="login-password" error={errors.password?.message}>
+          <TextInput
             id="login-password"
             type="password"
-            className="form__input"
             placeholder={t('login.passwordPlaceholder')}
             {...register('password')}
           />
-          {errors.password && <span className="form__error">{errors.password.message}</span>}
-        </div>
+        </FormField>
 
         {!isSupabaseConfigured && (
           <p className="card__info" style={{ fontSize: '0.8rem' }}>
@@ -74,12 +71,12 @@ export function LoginModal() {
         )}
 
         <div className="form__footer">
-          <button type="button" className="btn btn--secondary" onClick={close}>
+          <Button variant="secondary" onClick={close}>
             {t('report.cancel')}
-          </button>
-          <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+          </Button>
+          <Button variant="primary" type="submit" disabled={isSubmitting}>
             {t('login.submit')}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>
