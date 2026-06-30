@@ -1,8 +1,9 @@
-> ⚠️ **Documento de la versión anterior (vanilla JS).** El frontend se migró a **React + Vite + TypeScript** (rama `develop`). Para la arquitectura vigente ver [../README.md](../README.md) y [ARCHITECTURE.md](./ARCHITECTURE.md). Este archivo se conserva como referencia histórica.
+> ⚠️ **Documento de la versión anterior (vanilla JS).** El frontend se migró a **React + Vite + TypeScript** (rama `develop`). Para la arquitectura vigente ver [../README.md](../README.md) y [architecture.md](./architecture.md). Este archivo se conserva como referencia histórica.
 
 # Backlog recomendado
 
 > Backlog priorizado y accionable derivado de los hallazgos.
+> Los detalles operativos y de seguridad que podrían facilitar reconocimiento o abuso se mantienen en documentación privada hasta que las acciones correspondientes hayan sido implementadas.
 
 ## Audiencia
 
@@ -58,20 +59,20 @@ Cada tarea incluye:
 
 > Tareas que pueden ejecutarse en cualquier orden y no requieren diseño previo. Son parches puntuales.
 
-### T-001: Corregir proxy Nginx roto
+### T-001: Corregir proxy del servidor web
 
 | Campo | Valor |
 |-------|-------|
 | **Prioridad** | P0 |
 | **Esfuerzo** | ⏱️ 1 hora |
-| **Archivos** | `nginx.conf`, `docker-compose.yml` |
+| **Archivos** | Configuración del servidor web y orquestación de contenedores |
 | **Dependencias** | Ninguna |
 
-**Descripción**: El proxy `/api/` en `nginx.conf` apunta a `http://apivzla/`, servicio que no existe en `docker-compose.yml`. La Edge Function de Supabase se sirve desde la infraestructura de Supabase, no desde un contenedor Docker. Dos opciones:
-1. Eliminar el bloque `location /api/` del nginx.conf (si la app se comunica directamente con Supabase).
-2. O crear un servicio `apivzla` en docker-compose.yml para la Edge Function (más complejo y no recomendado sin CI/CD).
+**Descripción**: La configuración del servidor web contiene una referencia a un servicio interno de API que no está definido en la orquestación de contenedores. La API serverless se sirve desde la infraestructura del proveedor, no desde un contenedor local. Opciones:
+1. Eliminar la referencia al servicio interno no definido (si la aplicación se comunica directamente con la API externa).
+2. Definir el servicio en la orquestación (más complejo, no recomendado sin automatización de despliegue).
 
-**Criterio de éxito**: `nginx.conf` ya no referencia servicios inexistentes.
+**Criterio de éxito**: La configuración del servidor web ya no referencia servicios internos inexistentes. Los detalles operativos completos están disponibles en la documentación privada de infraestructura.
 
 ---
 

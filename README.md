@@ -576,7 +576,7 @@ flowchart TD
 | Documento | Audiencia | Pregunta que responde |
 |-----------|:---------:|----------------------|
 | [HOW_THE_PROJECT_WORKS.md](./docs/HOW_THE_PROJECT_WORKS.md) | No técnicos | ¿Cómo funciona paso a paso? |
-| [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Técnicos | Arquitectura de la versión anterior |
+| [architecture.md](./docs/architecture.md) | Técnicos | Arquitectura de la versión anterior |
 | [DATA_SOURCES_STORAGE_AND_HOSTING.md](./docs/DATA_SOURCES_STORAGE_AND_HOSTING.md) | Datos/infra | ¿De dónde vienen y dónde terminan los datos? |
 | [AUDIT_CURRENT_STATE.md](./docs/AUDIT_CURRENT_STATE.md) | Líderes y auditores | ¿Qué riesgos y brechas existen? |
 | [PULL_REQUEST_REVIEW.md](./docs/PULL_REQUEST_REVIEW.md) | Mantenedores | PRs de la versión anterior |
