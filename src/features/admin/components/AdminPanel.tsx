@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { useQueryClient } from '@tanstack/react-query'
@@ -10,6 +11,7 @@ import { Button } from '@/shared/ui/Button'
 
 export function AdminPanel() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const setAdmin = useAuthStore((s) => s.setAdmin)
   const qc = useQueryClient()
 
@@ -19,6 +21,7 @@ export function AdminPanel() {
     toast.success(t('toast.logoutSuccess'))
     void qc.invalidateQueries({ queryKey: ['people'] })
     void qc.invalidateQueries({ queryKey: ['statusStats'] })
+    navigate('/')
   }
 
   return (
