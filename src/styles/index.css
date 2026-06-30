@@ -431,6 +431,14 @@ h4 {
   box-shadow: 0 0.25rem 0.75rem rgba(37, 99, 235, 0.35);
   transform: scale(1.02);
 }
+/* Active chip on hover: keep the solid accent background so the white text
+   stays legible (the base .filters__chip:hover rule has higher specificity
+   and would otherwise lighten the background under white text). */
+.filters__chip--active:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: white;
+}
 .filters__input {
   background: var(--bg-tertiary);
   border: 0.0625rem solid var(--glass-border);

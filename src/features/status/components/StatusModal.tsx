@@ -7,9 +7,16 @@ import { Modal } from '@/shared/ui/Modal'
 import { Select } from '@/shared/ui/Select'
 import { useModalStore } from '@/app/modalStore'
 import { useUpdatePersonStatus } from '@/features/people/hooks/usePersonMutations'
+import { useTranslatedOptions } from '@/shared/hooks/useTranslatedOptions'
 import { statusSchema, type StatusForm } from '../schema/statusSchema'
 import { buildIdNumber, formatIdNumber } from '@/shared/utils/idNumber'
 import type { StatusUpdate } from '@/features/people/types/person'
+
+const STATUS_VALUES = ['Desaparecido', 'Encontrado'] as const
+const STATUS_LABEL_KEYS: Record<(typeof STATUS_VALUES)[number], string> = {
+  Desaparecido: 'status.missing',
+  Encontrado: 'status.found',
+}
 
 export function StatusModal() {
   const { t } = useTranslation()
@@ -49,6 +56,7 @@ export function StatusModal() {
 
   const status = watch('status')
   const idNumber = register('foundByIdNumber')
+  const statusOptions = useTranslatedOptions(STATUS_VALUES, STATUS_LABEL_KEYS)
 
   if (!person) return null
 
@@ -86,10 +94,7 @@ export function StatusModal() {
               <Select
                 variant="form"
                 id="status-select"
-                options={[
-                  { value: 'Desaparecido', label: t('status.missing') },
-                  { value: 'Encontrado', label: t('status.found') },
-                ]}
+                options={statusOptions}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
