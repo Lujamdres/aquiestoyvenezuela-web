@@ -1,526 +1,618 @@
-# Aquí Estoy Venezuela — Auditoría de Arquitectura
+# Aquí Estoy Venezuela
 
-> Documento de arquitectura verificada en repositorios, estado del ecosistema multi-repositorio, y guía de navegación.
+> Entrada general, comprensión rápida y navegación del proyecto.
 
-**Rama**: `docs/auditoria-arquitectura-20260630`
-**Fecha de revisión**: 2026-06-30
-**Repositorios revisados**: 7 de 7 (todos los repositorios de Open-Vzla-SOS)
-**Alcance**: Código, configuración, documentación, issues, PRs y arquitectura declarada
+> 🔄 **Migración a React (rama `develop`)**: el frontend fue reescrito a **React + Vite + TypeScript**. Las secciones técnicas de este README (arquitectura, stack, ejecución, despliegue) describen el **nuevo** app. La carpeta [`docs/`](./docs/) documenta la **versión anterior** (HTML/CSS/JS vanilla) y se irá actualizando progresivamente.
 
-> ⚠️ **Nota sobre el alcance**: Esta auditoría verificó el código y la configuración en los repositorios de GitHub. La infraestructura Azure y los servicios desplegados **no pudieron verificarse directamente** porque el entorno de auditoría no contaba con Azure CLI ni sesión autenticada. Las afirmaciones sobre infraestructura desplegada se basan en documentación y mensajes internos del equipo, no en inspección directa de recursos.
+## Audiencia
 
----
+Todos: ciudadanía, voluntariado, coordinación, producto, desarrollo, datos, seguridad, QA, DevOps y gestión de proyectos.
 
-## 1. Audiencia
+## Qué responde este documento
 
-Este documento está escrito para múltiples audiencias:
+Qué es el proyecto, qué hace hoy, qué está verificado, qué riesgos existen y qué documento leer después.
 
-- **Ciudadanía y familiares**: Entender qué hace la plataforma y cómo usarla.
-- **Organizaciones de apoyo y voluntarios**: Comprender el flujo de datos y cómo colaborar.
-- **Desarrolladores**: Localizar código, entender la arquitectura y contribuir con seguridad.
-- **Administradores de sistema**: Conocer el despliegue declarado y las brechas identificadas.
-- **Responsables de datos y seguridad**: Evaluar riesgos, exposición de datos y controles.
-- **Gestión de proyecto**: Estado actual del código, riesgos y documentación especializada.
+## Estado y fecha de revisión
 
----
+- Fecha: 2026-06-29.
+- Rama: `develop` (frontend React + Vite + TS).
+- Estado: el código del nuevo frontend fue verificado y probado contra el Supabase de producción (lectura). La documentación de `docs/` corresponde a la versión vanilla anterior.
 
-## 2. Qué responde este documento
+**Directorio web de emergencia para la búsqueda y localización de personas en Venezuela.**
 
-Qué es el proyecto, qué componentes están verificados en los repositorios, qué está declarado pero sin evidencia de implementación, qué contradicciones existen entre la documentación de arquitectura y el código, y qué camino seguir.
-
-**Principio**: No documentamos lo que "parece que debería existir". Documentamos lo que está verificado mediante código y configuración en los repositorios, lo declarado por el equipo, lo planificado, y las contradicciones encontradas.
+> ⚠️ **Advertencia de privacidad**: Actualmente **toda la información de la tabla de personas es de lectura pública**, incluyendo teléfonos y datos sensibles. Ver [Seguridad y privacidad](#seguridad-y-privacidad).
 
 ---
 
-## 3. Estado y fecha de revisión
-
-| Campo | Valor |
-|---|---|
-| Fecha y hora | 2026-06-30 10:30 UTC-4 |
-| Repositorios revisados | 7 de 7 |
-| Ramas revisadas | `main` en todos los repositorios |
-| Acceso disponible | GitHub (admin en todos los repos), web pública |
-| Acceso NO disponible | Azure (CLI no instalado), GitHub Project #1 (token sin `read:project`) |
-| Estado general del producto | **MVP en desarrollo activo, con servicios públicos operando** |
-
-**Clasificación**: La plataforma tiene un frente público respondiendo en `aquiestoyvenezuela.com`. Los repositorios contienen código funcional para búsqueda, registro de personas, scraping, y una API de administración. La arquitectura documentada en `infrastructura` describe un diseño que difiere del código encontrado en los repositorios.
-
----
-
-## 4. Resumen ejecutivo
+## Resumen ejecutivo
 
 | Pregunta | Respuesta breve |
 |---|---|
-| **¿Qué hace?** | Permite buscar personas reportadas, registrar desaparecidos, y que administradores gestionen estados e importen listados. |
-| **¿Quién lo usa?** | Ciudadanos (búsqueda y reporte), administradores (gestión), voluntarios (scraping de datos). |
-| **¿De dónde vienen los datos?** | Formulario público web, importación CSV por admin, scraping de sitios web venezolanos, carga de archivos. |
-| **¿Dónde se guardan?** | Dos bases de datos PostgreSQL independientes (Supabase y servidor directo), sin sincronización verificada entre ambas. |
-| **¿Qué puede ver el público?** | Información de personas incluyendo campos que requieren mayor protección según prácticas estándar de privacidad. |
-| **¿Qué puede hacer un administrador?** | Iniciar sesión, actualizar estados, eliminar registros, importar archivos CSV. Los controles de privilegio requieren refuerzo. |
-| **¿Qué está verificado?** | Código frontend, API serverless, esquema de base de datos, pipeline de scraping, API de administración. Contradicciones entre la arquitectura documentada y el código. |
-| **¿Cuál es el principal riesgo actual?** | Exposición de datos que requieren mayor protección, validación incompleta de privilegios administrativos, credenciales gestionadas de forma insegura, y sistemas de datos desconectados sin sincronización garantizada. |
+| **¿Qué hace?** | Permite buscar personas reportadas, registrar desaparecidos, y que administradores actualicen estados e importen listados. |
+| **¿Quién lo usa?** | Ciudadanos (búsqueda y reporte sin registro) y administradores autorizados (gestión con login). |
+| **¿De dónde vienen los datos?** | Formulario público en la web, importación CSV por administradores, y datos demo para pruebas. |
+| **¿Dónde se guardan?** | Base de datos PostgreSQL en Supabase. También almacenamiento local del navegador en modo demo. |
+| **¿Qué puede ver el público?** | Actualmente TODO: nombres, cédulas, edades, ubicaciones, teléfonos, observaciones y estados. |
+| **¿Qué puede hacer un administrador?** | Iniciar sesión, actualizar estado, eliminar reportes e importar archivos CSV. |
+| **¿Con qué está construido?** | React 19 + Vite + TypeScript; Supabase (`supabase-js`) como backend; modo sandbox con localStorage. |
+| **¿Principal riesgo actual?** | Exposición pública de datos personales sensibles (P0): la política RLS permite SELECT público sobre todas las columnas. |
 
 ---
 
-## 5. Navegación rápida
+## Navegación rápida
 
-- [1. Audiencia](#1-audiencia)
-- [4. Resumen ejecutivo](#4-resumen-ejecutivo)
-- [7. Entender el proyecto en cinco minutos](#7-entender-el-proyecto-en-cinco-minutos)
-- [9. Origen, recorrido y destino de los datos](#9-origen-recorrido-y-destino-de-los-datos)
-- [10. Calidad y confiabilidad de la información](#10-calidad-y-confiabilidad-de-la-información)
-- [11. Arquitectura técnica del proyecto](#11-arquitectura-técnica-del-proyecto)
-- [12. Seguridad y privacidad](#12-seguridad-y-privacidad)
-- [14. Riesgos críticos](#14-riesgos-críticos-ordenados)
-- Documentos especializados: [docs/architecture.md](./docs/architecture.md) · [docs/data-flow.md](./docs/data-flow.md) · [docs/deployment.md](./docs/deployment.md) · [docs/project-status.md](./docs/project-status.md) · [docs/contributing.md](./docs/contributing.md) · [docs/technical-evidence.md](./docs/technical-evidence.md)
-
----
-
-## 6. Capacidades actuales
-
-### Verificado mediante código en los repositorios
-
-| Capacidad | Repositorio | Evidencia |
-|---|---|---|
-| Búsqueda de personas por nombre o cédula | `aquiestoyvenezuela-web` | `app.js`, Edge Function |
-| Filtros por estado, edad, ubicación, tipo de lugar | `aquiestoyvenezuela-web` | `app.js` |
-| Registro público de desaparecidos vía formulario web | `aquiestoyvenezuela-web` | `app.js`, Edge Function |
-| Importación CSV por administrador | `aquiestoyvenezuela-web` | `app.js` (PapaParse) |
-| Modo sandbox/demo sin backend | `aquiestoyvenezuela-web` | `app.js` (localStorage) |
-| Scraping automatizado de fuentes web venezolanas | `aevscraping` | `run_daily.py`, scrapers |
-| Consolidación y exportación de datos | `aevscraping` | `generate_xlsx.py` |
-| API de administración para carga de archivos | `vzlaAPI` | Código PHP |
-| Carga masiva de archivos CSV, XLS, XLSX | `vzlaAPI` | `post_carga_doc.php` |
-| Contenedor Docker con Nginx para servir la SPA | `aquiestoyvenezuela-web` | `Dockerfile`, `docker-compose.yml` |
-
-### Parcialmente implementado
-
-| Capacidad | Estado | Detalle |
-|---|---|---|
-| Limpieza de datos del scraping | Notebook existe en `aevdata_cleaning`, exportación pendiente | Proceso manual |
-| Detección de duplicados por cédula | Usa coincidencia parcial — falsos positivos posibles | `app.js` |
-| Panel de administración | Error que impide su visualización — requiere corrección | `index.html` |
-| Servicio web con HTTPS | Configurado en Nginx, requiere ajustes para operar correctamente | `nginx.conf`, `docker-compose.yml` |
-
-### Declarado — documentado pero sin evidencia de implementación en repositorios
-
-| Capacidad | Documentado en | Estado |
-|---|---|---|
-| Backend Django + Gunicorn | `infrastructura/readme.md` | Sin código Django en ningún repositorio |
-| Orquestación con Docker Swarm multi-nodo | `infrastructura/infra.prd.md` | Solo existe `docker-compose.yml` standalone |
-| Redis para caché y bloqueos distribuidos | `infrastructura/readme.md` | Sin código de integración en repositorios |
-| Motor de búsqueda vectorial (pgvector) | `infrastructura/infra.prd.md` | No presente en el esquema SQL del repositorio |
-| ETL programado con bloqueo distribuido | `infrastructura/infra.prd.md` | Sin implementación en repositorios |
-| Backups automáticos de base de datos | `infrastructura/infra.prd.md` | Sin scripts de backup en repositorios |
-| Infraestructura como código (Terraform) | `infrastructura/infra.prd.md` | Sin archivos `.tf` |
-| Aprovisionamiento automatizado (Ansible) | `infrastructura/infra.prd.md` | Sin playbooks |
-| CI/CD con GitHub Actions | `infrastructura/infra.prd.md` | Sin workflows en repositorios productivos |
-
-### Planificado o documento de requisitos
-
-| Capacidad | Fuente | Nota |
-|---|---|---|
-| Integración Telegram | PRD en `aquiestoyvenezuela.com` | Capacidad "NO esencial" según el PRD |
-| WAF (Web Application Firewall) | `infrastructura/infra.prd.md` | Explícitamente marcado como "futuro" |
-| CDC (Change Data Capture) | `infrastructura/infra.prd.md` | Explícitamente excluido del alcance inicial |
-
-### No verificado — no se pudo confirmar ni descartar
-
-| Capacidad | Por qué |
-|---|---|
-| Servicios Azure (Front Door, Load Balancer, Storage, Key Vault, Log Analytics, Container Registry) | Sin acceso a Azure |
-| Despliegue del backend de administración | Sin acceso al servidor |
-| Entorno Supabase productivo | Sin acceso al proyecto Supabase |
-| Backups de base de datos en producción | Sin acceso a la infraestructura |
-| Estado de tareas en GitHub Project #1 | Token actual sin permiso `read:project` |
+- [Entender el proyecto en cinco minutos](#entender-el-proyecto-en-cinco-minutos)
+- [Capacidades actuales](#capacidades-actuales)
+- [Cómo funciona para una persona no técnica](#cómo-funciona-para-una-persona-no-técnica)
+- [Origen, recorrido y destino de los datos](#origen-recorrido-y-destino-de-los-datos)
+- [Calidad y confiabilidad de la información](#calidad-y-confiabilidad-de-la-información)
+- [Seguridad y privacidad](#seguridad-y-privacidad)
+- [Arquitectura técnica del proyecto](#arquitectura-técnica-del-proyecto)
+  - [Vista general](#vista-general)
+  - [Diagrama de arquitectura](#diagrama-de-arquitectura)
+  - [Componentes y responsabilidades](#componentes-y-responsabilidades)
+  - [Estructura de código (feature-first)](#estructura-de-código-feature-first)
+  - [Modos de operación](#modos-de-operación)
+  - [Flujo técnico de una búsqueda](#flujo-técnico-de-una-búsqueda)
+  - [Flujo técnico de escritura y administración](#flujo-técnico-de-escritura-y-administración)
+  - [Autenticación y autorización](#autenticación-y-autorización)
+  - [Arquitectura de datos](#arquitectura-de-datos)
+  - [Consultas livianas (rendimiento)](#consultas-livianas-rendimiento)
+  - [Stack técnico](#stack-técnico)
+  - [Convenciones](#convenciones)
+- [Ejecución local](#ejecución-local)
+- [Despliegue](#despliegue)
+- [Pull requests y trabajo pendiente](#pull-requests-y-trabajo-pendiente)
+- [Arquitectura objetivo](#arquitectura-objetivo)
+- [Documentación especializada](#documentación-especializada)
+- [Contribuir](#contribuir)
 
 ---
 
-## 7. Entender el proyecto en cinco minutos
+## Entender el proyecto en cinco minutos
 
-### ¿Qué problema busca resolver?
+### ¿Qué problema resuelve?
 
-En emergencias, la información de personas desaparecidas queda dispersa en redes sociales, chats de WhatsApp, llamadas y hojas de cálculo. Esta fragmentación dificulta encontrar datos. El proyecto busca centralizar esa información.
+En emergencias, la información de personas desaparecidas queda dispersa en chats de WhatsApp, redes sociales, llamadas y hojas de cálculo. Esta fragmentación dificulta encontrar datos rápidamente y provoca duplicación.
 
-### ¿Cómo funciona en la práctica?
+El proyecto centraliza esa información en un solo lugar accesible desde cualquier navegador.
 
-1. Una persona visita `aquiestoyvenezuela.com`.
-2. Puede buscar personas por nombre o cédula.
-3. Si no encuentra a alguien, puede reportarlo como desaparecido mediante un formulario.
-4. Los datos se guardan en una base de datos PostgreSQL.
-5. Los administradores pueden iniciar sesión, actualizar estados (Desaparecido ↔ Encontrado), eliminar registros o importar archivos CSV.
-6. Paralelamente, un proceso de scraping recolecta datos de otros sitios web, los consolida y genera archivos para procesamiento.
-7. Existe una API separada para la gestión administrativa de archivos y registros.
+### Flujo completo en términos simples
 
-### ⚠️ Lo que el sistema no hace hoy
+```
+Persona reporta    →  Formulario web o archivo CSV
+                         ↓
+                    Validación (nombre y cédula obligatorios)
+                         ↓
+                    Verificación de duplicado por cédula
+                         ↓
+                    Base de datos (PostgreSQL en Supabase)
+                         ↓
+                    Búsqueda pública (cualquier visitante)
+                         ↓
+                    Administrador actualiza estado o importa más datos
+```
 
-- **No modera reportes**: las publicaciones son inmediatas, sin revisión previa.
-- **No verifica identidad de quien reporta**: no hay CAPTCHA ni verificación humana.
-- **No guarda historial de cambios**: las modificaciones sobrescriben datos anteriores.
-- **No restringe la visibilidad de todos los campos**: ciertos datos requieren mayor protección.
-- **WhatsApp no procesa mensajes**: solo existe un enlace para compartir, no recibe ni responde consultas automáticamente.
-- **No hay backups verificados en repositorios**: documentados pero sin scripts.
-- **No hay monitoreo ni alertas automatizadas**.
+### Qué está verificado y qué no
+
+| Categoría | Estado | Etiqueta |
+|-----------|:------:|----------|
+| Frontend React (componentes, hooks, stores) | Typecheck, tests (Vitest) y lint en verde | **Verificado en código** |
+| Carga de datos reales | Probado contra el Supabase de producción (lectura): stats, listado, búsqueda | **Probado contra producción** |
+| Modo sandbox/demo | Funcional sin backend (localStorage) | **Probado localmente** |
+| Esquema de base de datos (`schema.sql`) | Definido en el repositorio | **Configurado** |
+| Supabase Auth (login admin) | Configurado en código | **Configurado, no verificado** |
+| Despliegue del nuevo frontend | Build con Vite, hosting estático aún por definir | **Pendiente** |
 
 ---
 
-## 8. Cómo funciona para una persona no técnica
+## Capacidades actuales
+
+### Funciones públicas
+
+| Capacidad | Estado | Verificación |
+|-----------|:------:|:------------:|
+| Buscar personas por nombre o cédula | **Funcional** | Probado contra producción |
+| Filtros por estado, edad, ubicación | **Funcional** | Verificado en código |
+| Ver estadísticas por estado | **Funcional** | Probado contra producción |
+| Ver detalle de cada persona | **Funcional** | Verificado en código |
+| Compartir en redes sociales y WhatsApp (enlace) | **Funcional** | Verificado en código |
+| Registrar públicamente un desaparecido | **Funcional** | Verificado en código |
+| Detección de duplicados por cédula | **Parcial** | Usa ILIKE con substring — falsos positivos posibles |
+| Paginación ("Cargar más") | **Funcional** | Probado contra producción |
+
+### Funciones administrativas
+
+| Capacidad | Estado | Verificación |
+|-----------|:------:|:------------:|
+| Inicio de sesión (Supabase Auth) | **Configurado** | Código existe, no verificado con usuario real |
+| Actualizar estado de una persona | **Funcional** | Verificado en código |
+| Eliminar reportes | **Funcional** | Sin soft delete — eliminación permanente |
+| Importar registros por CSV | **Funcional** | Probado en sandbox |
+| Panel de administración (tabla + dashboard) | **Funcional** | TanStack Table + ApexCharts |
+
+### Modo demostración
+
+| Capacidad | Estado |
+|-----------|:------:|
+| Sandbox completo con localStorage | **Funcional** |
+| Datos de demostración | **Funcional** (5 personas ficticias) |
+| Admin de prueba | **Funcional** (`admin@example.com` / `change-me`) |
+
+---
+
+## Cómo funciona para una persona no técnica
+
+> Para una explicación detallada con escenarios paso a paso, ver [docs/HOW_THE_PROJECT_WORKS.md](./docs/HOW_THE_PROJECT_WORKS.md) (describe la versión anterior; los conceptos de uso siguen siendo válidos).
 
 ### Buscar a una persona
 
-1. Abrís `aquiestoyvenezuela.com` en tu navegador.
-2. Ves tres números: total de reportados, personas buscadas y personas localizadas.
-3. Escribís un nombre o cédula en el buscador.
-4. Aparecen tarjetas con la información disponible de cada persona.
-5. Si no hay resultados, podés reportar a la persona como desaparecida.
+1. Abrís la página y ves los números: total de reportados y conteo por estado.
+2. Escribís un nombre o cédula en el buscador y presionás Enter.
+3. Aparecen tarjetas con la información de cada persona que coincide.
+4. Si no hay resultados, la página ofrece un formulario para reportar a la persona como desaparecida.
 
 ### Reportar a una persona desaparecida
 
-1. Completás nombre y cédula (obligatorios).
-2. Agregás edad, teléfono, ubicación y observaciones (opcionales).
-3. El sistema verifica que no exista otra persona con esa misma cédula.
-4. El reporte se guarda con estado "Desaparecido".
+1. Completás el formulario con nombre y cédula (obligatorios) y datos adicionales (edad, teléfono, ubicación, observaciones).
+2. El sistema verifica que no exista otra persona con esa misma cédula.
+3. Si no existe, guarda el reporte con estado "Desaparecido".
 
 ### Qué hace un administrador
 
-1. Entra a la sección de administración e inicia sesión con email y contraseña.
-2. Puede cambiar el estado de una persona (Desaparecido ↔ Encontrado).
-3. Puede cargar un archivo CSV con muchos registros para importarlos.
-4. Puede eliminar reportes (la eliminación es permanente, sin papelera de recuperación).
+1. Entra a `/admin`, inicia sesión con su correo y contraseña.
+2. Puede cambiar el estado de una persona.
+3. Puede eliminar reportes (la eliminación es permanente).
+4. Puede cargar un archivo CSV con muchos registros para importarlos de una vez, y ver un dashboard con la distribución por estado y edad.
+
+### ⚠️ Lo que el sistema NO hace
+
+- **No modera reportes**: cualquier persona puede publicar un reporte sin revisión previa.
+- **No verifica identidad**: no hay CAPTCHA ni verificación humana.
+- **No guarda historial**: cuando un administrador modifica datos, la información anterior se pierde.
+- **No protege datos sensibles**: teléfonos, observaciones médicas y datos de quien reportó son visibles públicamente.
+- **WhatsApp NO está integrado**: el botón solo abre la aplicación con un mensaje pre-escrito. No recibe ni procesa mensajes.
 
 ---
 
-## 9. Origen, recorrido y destino de los datos
+## Origen, recorrido y destino de los datos
 
-### Fuentes de datos
+### ¿De dónde provienen los datos?
 
-| Fuente | Canal | Repositorio | Automatizado |
-|---|---|---|---|
-| Formulario público en la web | Navegador → API serverless | `aquiestoyvenezuela-web` | Sí |
-| Importación CSV por administrador | Panel admin → API serverless | `aquiestoyvenezuela-web` | Semi (disparo manual) |
-| Scraping de sitios web | Scripts Python/Node.js → archivo → API | `aevscraping` | Sí (programado) |
-| Carga masiva de archivos | POST multipart → API de administración | `vzlaAPI` | Semi (disparo manual) |
-| Datos de demostración | localStorage del navegador | `aquiestoyvenezuela-web` | N/A |
+| Fuente | Canal | Estado |
+|--------|-------|:------:|
+| Formulario público en la web | Navegador → Supabase (`supabase-js`) | **Implementado** |
+| Importación de archivo CSV | Panel admin → Supabase | **Implementado** |
+| Datos de demostración | Código (sandbox) | **Implementado** |
+| WhatsApp (solo enlace para compartir) | Deep link — no recibe datos | **Solo enlace** |
 
-### Destino de los datos
+### ¿Cómo ingresan los datos?
 
-Se identificaron **dos sistemas de base de datos independientes** en el código de los repositorios:
+**Formulario público**: el usuario completa un formulario (validado con React Hook Form + Zod), el frontend verifica que no exista un duplicado por cédula, y envía los datos a Supabase con `supabase-js`. Se guarda con estado inicial "Desaparecido".
 
-| Sistema | Tipo | Repositorio |
-|---|---|---|
-| Base de datos principal (búsqueda pública) | PostgreSQL administrado | `aquiestoyvenezuela-web` |
-| Base de datos administrativa | PostgreSQL directo | `vzlaAPI` |
+**Importación CSV**: un administrador carga un archivo. PapaParse lo lee en el navegador. El sistema identifica columnas por palabras clave en los encabezados (`nom`→nombre, `ced`→cédula, `edad`→edad, etc.). Los registros se guardan con upsert por cédula.
 
-No se encontró evidencia en los repositorios de sincronización automatizada entre ambos sistemas de datos.
+> ⚠️ **Riesgo de importación**: el importador **fuerza `estado: 'Desaparecido'`** y **sobrescribe** registros existentes (upsert por cédula). Si una persona ya estaba marcada como localizada, una reimportación la revierte. El mapeo de columnas por substrings es frágil.
 
-### Diagrama de flujo de datos
+**Modo demo**: si no hay credenciales de Supabase en `.env`, la app funciona completamente con datos ficticios en localStorage.
 
-```mermaid
-flowchart LR
-    subgraph ENTRADA["Entrada de datos"]
-        WEB["Formulario web"]
-        CSV["Importación CSV"]
-        SCRAP["Scraping<br/>sitios web"]
-        UPLOAD["Carga de archivos<br/>vía API administrativa"]
-    end
+### ¿Dónde se almacenan los datos?
 
-    subgraph DB1["Base de datos principal"]
-        P1[("Búsqueda pública")]
-    end
+| Tipo de información | Dónde se guarda | ¿Verificado? |
+|--------------------|-----------------|:------------:|
+| Nombres, cédulas, edades, ubicaciones, estados | PostgreSQL (Supabase) | Probado (lectura) contra producción |
+| Fotografías | Supabase Storage (bucket `fotos-personas`) | Configurado, sin interfaz de carga |
+| Datos de demostración | localStorage del navegador | Probado localmente |
+| Sesión de administrador | Supabase Auth | Configurado, no verificado |
+| Configuración (credenciales) | Archivo `.env` (ignorado por Git) | Local |
 
-    subgraph DB2["Base de datos administrativa"]
-        P2[("Administración")]
-    end
+### ¿Qué información es pública?
 
-    WEB --> P1
-    CSV --> P1
-    SCRAP -->|archivo| UPLOAD
-    UPLOAD --> P2
+Actualmente **toda la tabla `personas` es de lectura pública** (política RLS: `USING (true)`). Esto incluye:
 
-    P1 -.-|Sin sincronización<br/>verificada| P2
-
-    style P1 fill:#a5d6a7,stroke:#2e7d32
-    style P2 fill:#fff59d,stroke:#f9a825
-```
+- Nombre, cédula, edad y ubicación (apropiadamente públicos para búsqueda)
+- **Teléfono de contacto** (debería ser privado)
+- **Nombre y cédula de quien reportó la localización** (debería ser privado)
+- **Observaciones** que pueden contener datos médicos o personales (deberían ser privadas)
+- **Indicador de menor de edad** (requiere protección especial)
 
 ---
 
-## 10. Calidad y confiabilidad de la información
+## Calidad y confiabilidad de la información
 
-### Validaciones encontradas en el código
+Centralizar información no garantiza que cada dato sea correcto. La base de datos real presenta varios problemas de calidad que el frontend tolera pero no corrige.
 
-| Validación | Estado |
-|---|---|
-| Campos obligatorios (nombre y cédula) | Configurado en múltiples capas |
-| Verificación de duplicado por cédula | Configurado — la coincidencia parcial puede generar falsos positivos |
-| Normalización de cédula (eliminar puntuación) | Configurado en la API de administración |
-| Normalización de nombres | Configurado en la API de administración |
+### Problemas identificados
 
-### Problemas de calidad identificados
+| Problema | Impacto | Origen |
+|----------|:-------:|--------|
+| **Cédulas vacías en pantalla** | Usuario no puede verificar identidad | Columna CSV no mapeada o celda vacía |
+| **Números de documento dentro del nombre** | Confusión sobre identidad | CSV fuente con campos concatenados |
+| **Estados heterogéneos** (`Hospitalizado`, `Encontrado`, `Desaparecido`…) | La UI debe manejar estados dinámicos | Datos reales de emergencia, no solo dos estados |
+| **Prefijos numéricos en ubicaciones** (ej: `22_LA GUAIRA`) | Búsqueda por ubicación devuelve ruido | Datos CSV sin limpiar |
+| **Cédulas duplicadas por formato** (`V-12345678` vs `V-12.345.678`) | Misma persona con dos registros | El formulario normaliza la cédula; el CSV no |
+| **Upsert destructivo en CSV** | Personas localizadas revierten a "Desaparecido" | El importador fuerza `estado:'Desaparecido'` |
 
-- **Cédulas duplicadas por diferencias de formato**: distintos métodos de ingreso aplican distintas normalizaciones.
-- **Datos en campos incorrectos**: valores numéricos en campos de ubicación, prefijos en nombres de estados.
-- **Comportamiento de reimportación**: el proceso de importación masiva puede sobrescribir estados previamente verificados.
-- **Mapeo de columnas por coincidencia parcial**: el importador de archivos identifica columnas mediante substrings, lo que puede causar asignaciones incorrectas.
-- **Sin registro de origen**: no se identifica de dónde provino cada registro en la base de datos principal.
-- **Sin registro histórico de cambios**: las modificaciones no dejan trazabilidad de quién cambió qué ni cuándo.
-- **Estadísticas inconsistentes en algunos contextos**: los totales pueden no coincidir con la suma de estados.
+### Lo que falta
 
----
-
-## 11. Arquitectura técnica del proyecto
-
-### 11.1 Vista general
-
-El ecosistema Open-Vzla-SOS está compuesto por **7 repositorios** en GitHub. El código encontrado muestra múltiples componentes de backend y dos sistemas de almacenamiento independientes. La arquitectura documentada en el repositorio `infrastructura` describe un diseño que difiere del código encontrado en los repositorios.
-
-### 11.2 Diagrama de arquitectura verificada en repositorios
-
-```mermaid
-flowchart TD
-    subgraph PUBLICO["Internet"]
-        U[Usuario público]
-        A[Administrador]
-    end
-
-    subgraph FRONTEND["Frontend — aquiestoyvenezuela-web"]
-        NGINX["Servidor web<br/>VERIFICADO EN CÓDIGO"]
-        SPA["SPA Vanilla JS<br/>VERIFICADO EN CÓDIGO"]
-        SANDBOX["Modo sandbox/demo<br/>VERIFICADO EN CÓDIGO"]
-    end
-
-    subgraph BACKEND1["API serverless — aquiestoyvenezuela-web"]
-        EF["Edge Function<br/>VERIFICADO EN CÓDIGO"]
-        AUTH["Autenticación<br/>VERIFICADO EN CÓDIGO"]
-        DB1[("Base de datos principal<br/>VERIFICADO EN CÓDIGO")]
-    end
-
-    subgraph BACKEND2["API administrativa — vzlaAPI"]
-        API["API de administración<br/>VERIFICADO EN CÓDIGO"]
-        DB2[("Base de datos administrativa<br/>VERIFICADO EN CÓDIGO")]
-    end
-
-    subgraph DATOS["Pipeline de datos"]
-        SCRAP["Scraping<br/>VERIFICADO EN CÓDIGO"]
-        CLEAN["Limpieza<br/>PARCIAL EN CÓDIGO"]
-    end
-
-    U --> NGINX --> SPA
-    A --> SPA
-    SPA -->|consulta| EF
-    SPA -->|respaldo| DB1
-    SPA --> AUTH
-    EF --> DB1
-    EF --> AUTH
-    SCRAP -->|archivo| API --> DB2
-    SCRAP --> CLEAN
-
-    DB1 -.-|Sin sincronización<br/>verificada en código| DB2
-```
-
-**Leyenda**:
-- ██ Sólido: Verificado mediante código en repositorios
-- `- - -` Discontinuo: Parcialmente verificado en código
-- `· · ·` Punteado: Declarado, sin evidencia en repositorios
-- `-.-` Rayas y puntos: Sin conexión verificada
-
-### 11.3 Componentes y responsabilidades
-
-| Componente | Repositorio | Responsabilidad | Estado |
-|---|---|---|---|
-| Frontend SPA | `aquiestoyvenezuela-web` | Interfaz de usuario: búsqueda, formularios, administración | VERIFICADO EN CÓDIGO |
-| API serverless | `aquiestoyvenezuela-web` | Endpoints REST: búsqueda, registro, actualización, importación | VERIFICADO EN CÓDIGO |
-| Autenticación | `aquiestoyvenezuela-web` | Inicio de sesión de administradores | VERIFICADO EN CÓDIGO |
-| Base de datos principal | `aquiestoyvenezuela-web` | Almacenamiento de personas reportadas | VERIFICADO EN CÓDIGO |
-| Servidor web + Docker | `aquiestoyvenezuela-web` | Servir archivos estáticos en contenedor | VERIFICADO EN CÓDIGO (con ajustes pendientes) |
-| API administrativa | `vzlaAPI` | Gestión de archivos, carga masiva, consultas | VERIFICADO EN CÓDIGO |
-| Base de datos administrativa | `vzlaAPI` | Almacenamiento administrativo | VERIFICADO EN CÓDIGO |
-| Pipeline de scraping | `aevscraping` | Recolectar datos de fuentes web, consolidar | VERIFICADO EN CÓDIGO |
-| Limpieza de datos | `aevdata_cleaning` | Notebook de validación y limpieza | PARCIAL EN CÓDIGO |
-| Documentación de arquitectura | `infrastructura` | PRD, especificaciones, diagramas | DOCUMENTACIÓN (no es código ejecutable) |
-| Backend Django | **Ningún repositorio** | Documentado en `infrastructura` | DECLARADO — sin código |
-
-### 11.4 Mapa de código
-
-| Qué modificar | Dónde buscar (repositorio / ruta) |
-|---|---|
-| Interfaz de usuario (HTML, CSS, JS) | `aquiestoyvenezuela-web` → `index.html`, `static/` |
-| API serverless (endpoints REST) | `aquiestoyvenezuela-web` → `supabase/functions/api/` |
-| Esquema de base de datos principal | `aquiestoyvenezuela-web` → `schema.sql` |
-| Servidor web y contenedor | `aquiestoyvenezuela-web` → `Dockerfile`, `docker-compose.yml`, `nginx.conf` |
-| Scraping de fuentes web | `aevscraping` → `run_daily.py`, `scrapers/`, `Amilkir/`, `chiki/` |
-| Limpieza de datos | `aevdata_cleaning` → `analisis_datos/notebooks/` |
-| API administrativa | `vzlaAPI` → archivos PHP en la raíz |
-| Documentación de arquitectura | `infrastructura` → `*.md` |
-| Requisitos de producto | `aquiestoyvenezuela.com` → `PRD` |
-| Workflows CI/CD | No existen en repositorios productivos |
-
-### 11.5 Stack técnico
-
-| Capa | Tecnología | Repositorio | Estado |
-|---|---|---|---|
-| Frontend | HTML5, CSS3, JavaScript vanilla | `aquiestoyvenezuela-web` | VERIFICADO EN CÓDIGO |
-| API pública | Edge Functions (Deno/TypeScript) | `aquiestoyvenezuela-web` | VERIFICADO EN CÓDIGO |
-| API administrativa | PHP 8.3 + PhpSpreadsheet | `vzlaAPI` | VERIFICADO EN CÓDIGO |
-| Base de datos principal | PostgreSQL (servicio administrado) | `aquiestoyvenezuela-web` | VERIFICADO EN CÓDIGO |
-| Base de datos administrativa | PostgreSQL (conexión directa) | `vzlaAPI` | VERIFICADO EN CÓDIGO |
-| Scraping | Python 3 + Node.js + Playwright | `aevscraping` | VERIFICADO EN CÓDIGO |
-| Limpieza de datos | Python (pandas, openpyxl, Jupyter) | `aevdata_cleaning` | VERIFICADO EN CÓDIGO |
-| Servidor web | Nginx en contenedor Docker | `aquiestoyvenezuela-web` | VERIFICADO EN CÓDIGO |
-| Parseo de archivos | PapaParse (CDN, librería cliente) | `aquiestoyvenezuela-web` | VERIFICADO EN CÓDIGO |
-| Orquestación declarada | Docker Swarm | `infrastructura` | DECLARADO |
-| Infraestructura como código | Terraform + Ansible | `infrastructura` | DECLARADO |
-| CI/CD | GitHub Actions | `infrastructura` | DECLARADO |
-| Pruebas automatizadas | — | — | NO ENCONTRADO |
-| Monitoreo | — | — | NO ENCONTRADO |
-
-### 11.6 Arquitectura de despliegue
-
-#### Verificada en repositorios
-
-El repositorio `aquiestoyvenezuela-web` contiene una configuración de contenedor Docker con Nginx para servir la SPA. Se detectó que el sitio responde en `aquiestoyvenezuela.com`. La API serverless se configura mediante archivos en `supabase/functions/`. El pipeline de scraping está configurado para ejecución programada.
-
-#### Declarada en documentación de arquitectura
-
-El repositorio `infrastructura` describe: Azure Front Door → Storage Static Website (SPA) + Load Balancer → Docker Swarm (múltiples servicios) → PostgreSQL en VM con motor de búsqueda vectorial. Backups automatizados. Infraestructura como código con Terraform y Ansible. CI/CD con GitHub Actions.
-
-#### Brecha
-
-**El diseño documentado difiere del código encontrado en los repositorios en aspectos fundamentales**: el lenguaje del backend, el modelo de orquestación, la cantidad de sistemas de base de datos, y la presencia de componentes como motor de búsqueda vectorial y caché. La infraestructura Azure declarada no pudo verificarse directamente.
-
-> Los detalles técnicos de hallazgos de seguridad se mantienen fuera de la documentación pública hasta que sean corregidos.
-
-### 11.7 Arquitectura de datos
-
-Se identificaron dos modelos de datos independientes en los repositorios:
-
-**Base de datos principal** (`aquiestoyvenezuela-web`):
-- Una tabla principal con 18 columnas para datos de personas
-- Índices de búsqueda para nombre, cédula, ubicaciones, estado y fecha
-- Índices de trigramas para búsqueda por substrings
-
-**Base de datos administrativa** (`vzlaAPI`):
-- Múltiples tablas para gestión de registros, archivos y entidades administrativas
+- [ ] Normalización de cédulas en todas las vías de ingreso
+- [ ] Validación de contenido en campos
+- [ ] Trazabilidad de origen (¿de dónde vino cada registro?)
+- [ ] Reporte de filas rechazadas en importación CSV
+- [ ] Prevención de sobrescritura de estados verificados
+- [ ] Índices en la tabla para evitar timeouts en conteos/orden (ver [Consultas livianas](#consultas-livianas-rendimiento))
 
 ---
 
-## 12. Seguridad y privacidad
+## Seguridad y privacidad
 
 ### Riesgos identificados (ordenados por severidad)
 
 | ID | Hallazgo | Severidad | Descripción |
-|---|---|---|---|
-| SEC-01 | Controles insuficientes de acceso a datos | **P0** | Campos que requieren mayor protección son visibles sin restricción suficiente. |
-| SEC-02 | Validación incompleta de privilegios administrativos | **P0** | El mecanismo de verificación de permisos no distingue adecuadamente entre niveles de acceso. |
-| SEC-03 | Credenciales gestionadas de forma insegura | **P0** | Se encontraron credenciales que no siguen las prácticas recomendadas de gestión de secretos. |
-| SEC-04 | Sistemas de datos desconectados sin sincronización garantizada | **P0** | Dos bases de datos independientes sin mecanismo de sincronización verificado. |
-| SEC-05 | Sin registro de auditoría de cambios | **P1** | No existe historial de quién modificó qué dato ni cuándo. |
-| SEC-06 | Sin moderación de reportes públicos | **P1** | Las publicaciones son inmediatas, sin revisión previa. |
-| SEC-07 | Sin límite de velocidad en la API | **P2** | No se encontró mecanismo de control de frecuencia de peticiones. |
-| SEC-08 | Sin verificación humana en formularios públicos | **P2** | No se encontró CAPTCHA ni mecanismo equivalente. |
-| SEC-09 | Dependencias de CDN sin verificación de integridad | **P2** | Las librerías externas se cargan sin atributos de integridad. |
-| SEC-10 | Información de estructura de datos expuesta | **P2** | El esquema de base de datos se incluye en la imagen del contenedor. |
-| SEC-11 | Sin eliminación reversible | **P2** | Los registros eliminados no pueden recuperarse. |
+|----|----------|:---------:|-------------|
+| **SEC-01** | Exposición pública de datos sensibles | **P0** | RLS permite SELECT público (`USING (true)`) sobre todas las columnas. Teléfonos, observaciones y datos de quien reportó son visibles para cualquier persona. |
+| **SEC-02** | RLS UPDATE/DELETE para cualquier authenticated | **P0** | Las políticas de actualización y eliminación permiten la operación a cualquier usuario autenticado, sin verificación de rol. |
+| **SEC-03** | Sin auditoría de cambios | **P1** | No existe historial de quién modificó qué ni cuándo. Los datos anteriores se pierden al actualizar. |
+| **SEC-04** | Sin moderación de reportes | **P1** | Cualquier persona puede insertar reportes sin revisión previa. |
+| **SEC-05** | Sin rate limiting / CAPTCHA | **P2** | No hay límite de velocidad ni verificación humana en formularios públicos. |
+| **SEC-06** | Bucket de fotos público | **P2** | El bucket `fotos-personas` permite subida pública sin restricción de tipo. |
+| **SEC-07** | Sin soft delete | **P2** | La eliminación es física y permanente. |
 
-### Controles de autenticación y autorización
+### Sobre la clave de Supabase
 
-| Mecanismo | Repositorio | Estado |
-|---|---|---|
-| Autenticación por email y contraseña | `aquiestoyvenezuela-web` | Configurado en código |
-| Control de acceso a endpoints administrativos | `aquiestoyvenezuela-web` | Configurado — requiere refuerzo |
-| Autenticación de API administrativa | `vzlaAPI` | Configurado — la gestión de credenciales requiere mejora |
+| Clave | Dónde está | Clasificación |
+|-------|-----------|:------------:|
+| `VITE_SUPABASE_URL` | `.env` (template en `.env.example`) | **Pública** — es la URL del proyecto |
+| `VITE_SUPABASE_ANON_KEY` (publishable) | `.env` (template en `.env.example`) | **Publicable** — diseñada para uso en cliente bajo RLS |
+| `service_role` / `secret` | No debe estar en el repo ni en el frontend | **Secreta** — nunca debe llegar al navegador |
 
-> ⚠️ **Nota de seguridad**: Los detalles técnicos de hallazgos de seguridad se mantienen fuera de la documentación pública hasta que sean corregidos. El detalle completo de cada hallazgo, incluyendo ubicaciones exactas y fragmentos de código, está disponible en los archivos de trabajo de la auditoría (`_audit/`) para el equipo con acceso autorizado.
+> **Correcto**: `.env` está en `.gitignore`. La publishable key es publicable por diseño de Supabase (el acceso real lo controla RLS). La service_role/secret es el verdadero secreto y nunca debe ir al cliente.
 
----
+### Sobre el cifrado y backups
 
-## 13. Contradicciones principales entre documentación y código
-
-| # | Tema | Documentado en `infrastructura` | Encontrado en repositorios |
-|---|---|---|---|
-| 1 | Backend API | Django (Python) | API serverless (Deno/TypeScript) + API administrativa (PHP) |
-| 2 | Orquestación | Docker Swarm multi-nodo | Docker Compose standalone (un servicio) |
-| 3 | VM de aplicación | SKU B2s en el PRD | Discord menciona SKU diferente — no verificado |
-| 4 | VM de base de datos | SKU B2s en el PRD | Discord menciona SKU diferente — no verificado |
-| 5 | PostgreSQL | Versión 15+ en VM privada | Servicio administrado + VM directa — coexistencia no documentada |
-| 6 | Motor de búsqueda vectorial | Instalado y en uso | No presente en el esquema del repositorio principal |
-| 7 | Caché en memoria | Redis implementado | Sin evidencia de integración en repositorios |
-| 8 | Base de datos | Arquitectura unificada | Dos sistemas de base de datos independientes en el código |
-| 9 | Base de datos sin IP pública | Declarado en PRD | Discord menciona IP pública — no verificado |
-| 10 | Mensajería | Integración vía n8n | Solo enlace para compartir, sin procesamiento de mensajes |
-| 11 | CI/CD | GitHub Actions documentado | Sin workflows en repositorios productivos |
+- **En tránsito**: HTTPS (provisto por el hosting estático y por Supabase).
+- **En reposo**: Supabase ofrece cifrado administrado por el proveedor.
+- **Backups**: Supabase ofrece Point-in-Time Recovery como servicio administrado. **No se pudo verificar** si está habilitado en el proyecto activo.
 
 ---
 
-## 14. Riesgos críticos (ordenados)
+## Arquitectura técnica del proyecto
 
-| Prioridad | Riesgo | Tipo |
-|---|---|---|
-| **P0** | Exposición de datos que requieren mayor protección | Seguridad / Privacidad |
-| **P0** | Validación insuficiente de privilegios en endpoints administrativos | Seguridad |
-| **P0** | Gestión inadecuada de credenciales en repositorios | Seguridad |
-| **P0** | Sistemas de datos desconectados sin sincronización garantizada | Arquitectura / Datos |
-| **P1** | Sin registro de auditoría de cambios | Datos |
-| **P1** | Configuración de servidor web con ajustes pendientes | Infraestructura |
-| **P1** | Proceso de importación que puede sobrescribir estados verificados | Datos |
-| **P1** | Sin evidencia de respaldos automatizados en repositorios | Infraestructura |
-| **P2** | Sin automatización de CI/CD, pruebas ni monitoreo | Operaciones |
-| **P2** | Diferencias entre código en repositorios y sitio público | Proceso |
+> Esta sección describe el **nuevo frontend React**. La documentación de `docs/` describe la versión vanilla anterior.
 
----
+### Vista general
 
-## 15. Documentación especializada: ¿por dónde comenzar?
+La aplicación es una **SPA construida con React 19 + Vite + TypeScript**, con proceso de build. El frontend habla **directamente con Supabase** a través del cliente `supabase-js` (no hay Edge Function intermedia en el camino del React app). Además dispone de un **modo sandbox** basado en `localStorage` que permite usar toda la app sin backend.
 
-| Perfil | Lectura recomendada |
+El estado de servidor se maneja con **TanStack Query** (cache, paginación, mutaciones); el estado de UI con **Zustand**; los formularios con **React Hook Form + Zod**. El build de Vite produce archivos estáticos que pueden servirse desde cualquier hosting estático o CDN.
+
+### Diagrama de arquitectura
+
+```mermaid
+flowchart TD
+    U[Usuario público] --> SPA
+    A[Administrador] --> SPA
+
+    subgraph NAVEGADOR["Navegador — React app"]
+        SPA["React + Vite + TS<br/>(features/*)"]
+        RQ["TanStack Query<br/>estado de servidor"]
+        Z["Zustand<br/>estado de UI"]
+        SBX["localStorage<br/>modo sandbox"]
+        SPA --> RQ
+        SPA --> Z
+    end
+
+    subgraph SUPABASE["Supabase — Backend managed"]
+        DB[("PostgreSQL<br/>public.personas")]
+        AUTH["Supabase Auth<br/>email + contraseña"]
+        ST["Storage<br/>bucket fotos-personas"]
+    end
+
+    RQ -->|supabase-js| DB
+    SPA -->|supabase-js| AUTH
+    RQ -.->|sin credenciales| SBX
+
+    style SBX stroke-dasharray: 5 5
+    style ST stroke-dasharray: 5 5
+```
+
+**Conclusiones principales**:
+- El navegador es el entorno principal: toda la UI, validación y render ocurre en React.
+- Hay **dos caminos de datos**: Supabase directo (producción) y sandbox (sin backend). No hay Edge Function en el camino del React app.
+- Una capa de **mapeo** (`features/people/api/mappers.ts`) traduce los nombres de columna en español de la BD al modelo de dominio en inglés.
+
+### Componentes y responsabilidades
+
+| Componente | Ubicación | Responsabilidad |
+|-----------|-----------|-----------------|
+| Punto de entrada | `src/main.tsx`, `src/app/` | Bootstrap, providers (Query, i18n, Toast), router, modales |
+| Páginas | `src/pages/` | `HomePage` (público), `AdminPage` (panel) |
+| Dominio personas | `src/features/people/` | Tipos, API (Supabase + sandbox + mappers), hooks, tarjetas, grid, detalle |
+| Búsqueda | `src/features/search/` | Store de búsqueda/filtros, `SearchBar`, `FiltersBar`, `ToggleList` |
+| Reporte | `src/features/report/` | Esquema Zod, formulario (modal + inline) |
+| Estado | `src/features/status/` | Modal de actualización de estado |
+| Admin | `src/features/admin/` | Auth, sesión, tabla (TanStack Table), dashboard (ApexCharts), CSV, login |
+| Stats | `src/features/stats/` | Tarjetas de estadísticas por estado |
+| Tema | `src/features/theme/` | Store + toggle claro/oscuro |
+| Layout | `src/features/layout/` | Header, Footer, banner sandbox, layout |
+| Transversal | `src/shared/` | `lib` (supabase, queryClient, http, i18n, env), `ui`, `hooks`, `utils` |
+
+### Estructura de código (feature-first)
+
+```
+src/
+├─ app/            App, router, providers, modalStore
+├─ pages/          HomePage, AdminPage
+├─ styles/         index.css (Tailwind v4 + tokens, en rem)
+├─ shared/         lib · ui · hooks · utils · i18n/locales
+└─ features/
+   ├─ people/      types/ · api/ (people.api, sandbox, mappers) · hooks/ · components/
+   ├─ search/      store/ · components/
+   ├─ report/      schema/ · lib/ · components/
+   ├─ status/      schema/ · components/
+   ├─ admin/       api/ · hooks/ · store/ · schema/ · components/
+   ├─ stats/       components/
+   ├─ theme/       store/ · components/
+   └─ layout/      components/
+```
+
+Cada *feature* es dueña de sus `types`, `api`, `hooks`, `store` y `components`. Lo transversal vive en `shared/`.
+
+### Modos de operación
+
+El sistema tiene **dos modos** que comparten la misma capa de datos (`features/people/api/`):
+
+| Modo | Backend | Almacenamiento | Autenticación | Cuándo se activa |
+|------|---------|---------------|--------------|------------------|
+| Supabase directo | Supabase | PostgreSQL | Supabase Auth + RLS | Hay credenciales en `.env` |
+| Sandbox | Ninguno | localStorage | Credenciales demo | No hay credenciales válidas |
+
+El despachador en `people.api.ts` elige el camino según `isSupabaseConfigured`. La lógica de filtros/orden vive en ambos lados; el sandbox replica el comportamiento para desarrollo sin backend.
+
+### Flujo técnico de una búsqueda
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant SB as SearchBar
+    participant Q as usePeople (TanStack Query)
+    participant API as people.api.ts
+    participant DB as Supabase / localStorage
+
+    U->>SB: Escribe búsqueda + Enter
+    SB->>Q: setQuery (Zustand) → cambia queryKey
+    Q->>API: fetchPeople(filtros, offset, limit)
+    API->>DB: select columnas explícitas + filtros (order by id)
+    DB-->>API: filas (PersonRow)
+    API->>API: rowToPerson (mapper es→en)
+    API-->>Q: Person[]
+    Q-->>U: Render de tarjetas / "no encontrado"
+```
+
+### Flujo técnico de escritura y administración
+
+Los formularios (React Hook Form + Zod) construyen el payload de dominio (`NewPerson` / `StatusUpdate`), el mapper lo convierte a columnas de BD, y `supabase-js` ejecuta el insert/update/delete/upsert. Las mutaciones de TanStack Query invalidan las queries `['people']` y `['statusStats']` para refrescar la UI.
+
+### Autenticación y autorización
+
+| Concepto | Estado actual |
+|----------|:------------:|
+| **Autenticación** | Supabase Auth (email + contraseña) |
+| **Autorización** | RLS de PostgreSQL: SELECT/INSERT público; UPDATE/DELETE para cualquier authenticated (sin rol) |
+| **Sesión** | Token JWT persistido por `supabase-js` |
+| **Rol** | **No implementado** — cualquier authenticated es admin efectivo (ver SEC-02) |
+
+En sandbox, el login admin usa credenciales demo (`admin@example.com` / `change-me`) y `sessionStorage`.
+
+### Arquitectura de datos
+
+Tabla única `personas`. El frontend trata `estado` como **texto libre** (la BD real contiene `Hospitalizado`, `Encontrado`, `Desaparecido`, etc.), por lo que badges, filtros y estadísticas son **dinámicos por estado**. Un mapper aísla los nombres de columna en español:
+
+| Dominio (inglés) | Columna BD (español) |
 |---|---|
-| **Persona no técnica** | Secciones 4, 7 y 8 de este README |
-| **Desarrollador frontend** | Secciones 11.2, 11.4 y [docs/architecture.md](./docs/architecture.md) |
-| **Desarrollador backend** | Secciones 11.3, 11.5, 11.7 y [docs/data-flow.md](./docs/data-flow.md) |
-| **Infraestructura / DevOps** | Secciones 11.6, 13, 14 y [docs/deployment.md](./docs/deployment.md) |
-| **Seguridad** | Sección 12 y [docs/technical-evidence.md](./docs/technical-evidence.md) |
-| **Gestión de proyecto** | Secciones 4, 6 y [docs/project-status.md](./docs/project-status.md) |
-| **Datos / Calidad** | Secciones 9 y 10 |
+| `name` | `nombre` |
+| `idNumber` | `cedula` |
+| `age` | `edad` |
+| `status` | `estado` |
+| `lastLocation` | `ultima_ubicacion` |
+| `contactPhone` | `telefono_contacto` |
+| `notes` | `observaciones` |
+| `isMinor` | `es_menor` |
+| `reportedAt` | `fecha_registro` |
+
+### Consultas livianas (rendimiento)
+
+La tabla real es grande (~7.5k filas) y **sin los índices apropiados** un `select=*` con conteo exacto y orden compuesto provoca **timeouts (504)**. Por eso el frontend:
+
+- Selecciona **columnas explícitas** (nunca `select=*`).
+- Usa **conteo estimado** + una muestra para las estadísticas (no `count: exact`).
+- Ordena por `id` (PK indexada) en el modo "recientes".
+
+Para resolverlo del lado servidor conviene aplicar los **índices** de `schema.sql` (`idx_personas_estado_fecha`, trigram, etc.) en el proyecto Supabase.
+
+### Stack técnico
+
+| Capa | Tecnología |
+|------|-----------|
+| Build / dev | Vite 8 + React 19 + TypeScript |
+| Estilos | Tailwind CSS v4 (tokens en `@theme`, unidades en `rem`) |
+| Estado servidor | TanStack Query |
+| Estado UI | Zustand |
+| Formularios | React Hook Form + Zod |
+| Routing | React Router |
+| Tabla admin | TanStack Table |
+| Charts admin | ApexCharts (`react-apexcharts`) |
+| Backend | Supabase (`@supabase/supabase-js`) |
+| HTTP | Axios (instancia configurada) |
+| Fechas | date-fns (locale `es`) |
+| i18n | react-i18next (locale `es`) |
+| Notificaciones | React Toastify |
+| CSV | PapaParse |
+| Tests | Vitest + Testing Library |
+| Lint / formato | Oxlint + Prettier |
+
+### Convenciones
+
+- **Identificadores de código en inglés**; los textos de UI en español vía i18n.
+- **CSS en `rem`** (no `px`) para mejor escalado.
+- Arquitectura **feature-first** con capa de mapeo en la frontera de datos.
 
 ---
 
-## 16. Contribuir
+## Ejecución local
 
-### Para desarrolladores
+### Requisitos
 
-1. Revisá [docs/contributing.md](./docs/contributing.md) para el flujo de contribución.
-2. Consultá el [mapa de código](#114-mapa-de-código) para ubicar qué modificar.
-3. Probá tus cambios en modo sandbox (abrí `index.html` sin backend).
-4. **No incluyas claves, tokens ni datos reales en commits.**
-5. Mantené sincronía entre los distintos caminos de ejecución de la aplicación.
+Node.js 20+ y npm.
 
-### Para reportar problemas de seguridad
+### Modo sandbox (sin backend)
 
-No abras un issue público para vulnerabilidades de seguridad. Contactá al equipo por canales privados.
+```bash
+npm install
+npm run dev
+```
+
+Sin `.env`, la app arranca en modo demo con datos ficticios en localStorage (muestra un banner indicándolo). Admin demo: `admin@example.com` / `change-me`.
+
+### Modo con Supabase (datos reales)
+
+```bash
+cp .env.example .env
+# Editar .env con las credenciales del proyecto Supabase:
+#   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+#   VITE_SUPABASE_ANON_KEY=<publishable / anon key>
+#   VITE_WHATSAPP_PHONE=584242089153
+npm run dev
+```
+
+El esquema de la base de datos está en [`schema.sql`](./schema.sql) (ejecutarlo en el SQL Editor de Supabase si se crea un proyecto nuevo).
+
+### Scripts
+
+| Comando | Descripción |
+|---------|-------------|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Typecheck + build de producción (genera `dist/`) |
+| `npm run preview` | Sirve el build |
+| `npm test` | Pruebas (Vitest) |
+| `npm run lint` | Oxlint |
+| `npm run format` | Prettier |
 
 ---
 
-## 17. Archivos de esta auditoría
+## Despliegue
 
-| Archivo | Contenido |
-|---|---|
-| `README.md` | Este documento — entrada general para todas las audiencias |
-| `docs/architecture.md` | Arquitectura detallada, diagramas, decisiones técnicas |
-| `docs/data-flow.md` | Flujo de datos completo, fuentes, procesamiento |
-| `docs/deployment.md` | Despliegue, infraestructura declarada, entornos |
-| `docs/project-status.md` | Estado del proyecto, trabajo pendiente, riesgos |
-| `docs/contributing.md` | Guía de contribución, flujo de ramas |
-| `docs/technical-evidence.md` | Evidencia técnica, contradicciones, verificación de componentes |
+El nuevo frontend es una SPA que se **construye con Vite** (`npm run build` → carpeta `dist/`) y se sirve como **archivos estáticos** desde cualquier hosting estático o CDN (Vercel, Netlify, Cloudflare Pages, Nginx, etc.). Requiere que las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` estén definidas en el entorno de build.
 
-**Archivos de trabajo de la auditoría** (en `Open-Vzla-SOS-Auditoria/_audit/`, acceso restringido al equipo):
-- `repositories-inventory.json` / `.md`
-- `clone-report.md`
-- `github-project-1-summary.md`
-- `repository-analysis.md`
-- `github-work-status.md`
-- `azure-verification.md`
-- `evidence-matrix.md`
-- `final-review.md`
+> El `Dockerfile`/`nginx.conf` de la versión anterior (sitio estático vanilla) no aplican al React app y fueron retirados de esta rama. La estrategia de despliegue del nuevo frontend está pendiente de definir.
+
+### Lo que NO está configurado
+
+- **Sin CI/CD**: no hay automatización de build/despliegue.
+- **Sin monitoreo**: no hay health checks, logging estructurado ni alertas.
+- **Sin backups documentados**: depende de la configuración de Supabase.
 
 ---
 
-> **Nota sobre la metodología**: Esta auditoría verificó el código y la configuración en los 7 repositorios de la organización. Las afirmaciones sobre infraestructura desplegada se basan en documentación y comunicaciones del equipo, no en inspección directa de recursos. Cada afirmación está clasificada según su nivel de verificación: `VERIFICADO EN CÓDIGO`, `DECLARADO`, `PLANIFICADO`, `NO VERIFICADO` o `CONTRADICCIÓN`. Los hallazgos detallados de seguridad se mantienen fuera de la documentación pública hasta que sean corregidos.
+## Pull requests y trabajo pendiente
+
+> Los PRs de la versión anterior (UI/UX vanilla) quedan referenciados en [docs/PULL_REQUEST_REVIEW.md](./docs/PULL_REQUEST_REVIEW.md). El nuevo frontend React vive en la rama `develop`.
+
+| Pendiente | Prioridad |
+|-----------|:---------:|
+| Definir hosting/despliegue del React app | Alta |
+| Aplicar índices de `schema.sql` en Supabase (rendimiento) | Alta |
+| Separar columnas públicas/privadas (RLS / vista) | Alta (P0 de seguridad) |
+| Roles de administración reales | Alta |
+| Tests de integración del flujo de datos | Media |
+
+---
+
+## Arquitectura objetivo
+
+Propuesta de mejoras incrementales (heredada de la auditoría previa, sigue vigente):
+
+```mermaid
+flowchart TD
+    subgraph "Usuarios"
+        U[Usuario público]
+        A[Administrador]
+    end
+
+    subgraph "Frontend"
+        WEB[SPA React]
+    end
+
+    subgraph "Supabase"
+        DB[(PostgreSQL / con vista pública)]
+        AUTH[Auth + Roles]
+        ST[Storage - Restringido]
+    end
+
+    subgraph "Moderación y Auditoría (propuesto)"
+        MOD[Cola de moderación]
+        HIST[Historial de cambios]
+    end
+
+    U --> WEB
+    A --> WEB
+    WEB --> AUTH
+    WEB --> DB
+    DB -->|Vista pública sin datos sensibles| WEB
+    DB -->|Datos completos solo admin| A
+    MOD --> DB
+    HIST --> DB
+
+    style MOD fill:#90EE90,stroke:#333
+    style HIST fill:#90EE90,stroke:#333
+```
+
+---
+
+## Documentación especializada
+
+> ⚠️ Los documentos de `docs/` describen la **versión anterior** (vanilla JS) y aún no reflejan el frontend React. Útiles para producto, datos, seguridad y arquitectura objetivo.
+
+| Documento | Audiencia | Pregunta que responde |
+|-----------|:---------:|----------------------|
+| [HOW_THE_PROJECT_WORKS.md](./docs/HOW_THE_PROJECT_WORKS.md) | No técnicos | ¿Cómo funciona paso a paso? |
+| [architecture.md](./docs/architecture.md) | Técnicos | Arquitectura de la versión anterior |
+| [DATA_SOURCES_STORAGE_AND_HOSTING.md](./docs/DATA_SOURCES_STORAGE_AND_HOSTING.md) | Datos/infra | ¿De dónde vienen y dónde terminan los datos? |
+| [AUDIT_CURRENT_STATE.md](./docs/AUDIT_CURRENT_STATE.md) | Líderes y auditores | ¿Qué riesgos y brechas existen? |
+| [PULL_REQUEST_REVIEW.md](./docs/PULL_REQUEST_REVIEW.md) | Mantenedores | PRs de la versión anterior |
+| [RECOMMENDED_BACKLOG.md](./docs/RECOMMENDED_BACKLOG.md) | Equipo | ¿Qué hacer y en qué orden? |
+| [AUDIT_EXECUTION_LOG.md](./docs/AUDIT_EXECUTION_LOG.md) | Auditores | ¿Cómo se ejecutó la revisión? |
+
+### ¿Por dónde comenzar?
+
+- **Familiar o ciudadano**: [Cómo funciona](#cómo-funciona-para-una-persona-no-técnica).
+- **Frontend**: [Estructura de código](#estructura-de-código-feature-first), [Modos de operación](#modos-de-operación) y [Flujo de búsqueda](#flujo-técnico-de-una-búsqueda).
+- **Datos**: [Arquitectura de datos](#arquitectura-de-datos) y [DATA_SOURCES_STORAGE_AND_HOSTING.md](./docs/DATA_SOURCES_STORAGE_AND_HOSTING.md).
+- **Seguridad**: [Seguridad y privacidad](#seguridad-y-privacidad) y [AUDIT_CURRENT_STATE.md](./docs/AUDIT_CURRENT_STATE.md).
+
+---
+
+## Contribuir
+
+### Reportar problemas
+
+Abrí un [issue](https://github.com/Open-Vzla-SOS/aquiestoyvenezuela-web/issues) describiendo el problema, pasos para reproducir y comportamiento esperado.
+
+### Enviar cambios
+
+1. Creá una rama descriptiva desde `develop`.
+2. Probá tus cambios: `npm test`, `npm run lint`, `npm run build`.
+3. Enviá un Pull Request a `develop`.
+
+### Buenas prácticas
+
+- Identificadores en inglés; textos de UI en español (i18n); CSS en `rem`.
+- No incluyas claves, tokens ni datos reales en commits — `.env` está en `.gitignore`; usá `.env.example` como template.
+- Mantené la arquitectura feature-first y la capa de mapeo en la frontera de datos.
+
+---
+
+## Contacto
+
+- **Repositorio**: [github.com/Open-Vzla-SOS/aquiestoyvenezuela-web](https://github.com/Open-Vzla-SOS/aquiestoyvenezuela-web)
+- **Sitio web**: [aquiestoyvenezuela.com](https://aquiestoyvenezuela.com) (versión anterior, si está desplegada)

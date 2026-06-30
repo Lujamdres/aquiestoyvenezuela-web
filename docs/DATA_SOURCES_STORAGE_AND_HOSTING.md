@@ -1,3 +1,5 @@
+> ⚠️ **Documento de la versión anterior (vanilla JS).** El frontend se migró a **React + Vite + TypeScript** (rama `develop`). Para la arquitectura vigente ver [../README.md](../README.md) y [architecture.md](./architecture.md). Este archivo se conserva como referencia histórica.
+
 # Fuentes de datos, almacenamiento y alojamiento
 
 > Origen, recorrido, almacenamiento, exposición y hosting del dato.
