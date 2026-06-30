@@ -5,8 +5,8 @@ import { useAuthStore } from '@/features/admin/store/authStore'
 import { useModalStore } from '@/app/modalStore'
 import { useDeletePerson } from '../hooks/usePersonMutations'
 import { formatDate, getInitials } from '@/shared/utils/date'
-import { statusBadgeClass } from '@/shared/utils/status'
 import { Button } from '@/shared/ui/Button'
+import { StatusBadge } from '@/shared/ui/StatusBadge'
 
 export function PersonCard({ person }: { person: Person }) {
   const { t } = useTranslation()
@@ -39,10 +39,7 @@ export function PersonCard({ person }: { person: Person }) {
           {person.name}
         </h3>
         <div className="card__badges">
-          <span className={`card__status ${statusBadgeClass(person.status)}`}>{person.status}</span>
-          {person.isMinor && (
-            <span className="card__status card__status--minor">🧒 {t('card.minor')}</span>
-          )}
+          <StatusBadge status={person.status} isMinor={person.isMinor} />
         </div>
 
         {person.idNumber && (
