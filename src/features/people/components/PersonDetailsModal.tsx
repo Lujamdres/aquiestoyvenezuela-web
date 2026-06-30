@@ -4,7 +4,7 @@ import { useModalStore } from '@/app/modalStore'
 import { ShareButtons } from './ShareButtons'
 import { WhatsappIcon } from '@/shared/ui/Icons'
 import { formatDate } from '@/shared/utils/date'
-import { statusBadgeClass } from '@/shared/utils/status'
+import { StatusBadge } from '@/shared/ui/StatusBadge'
 import { WHATSAPP_PHONE } from '@/shared/lib/env'
 
 export function PersonDetailsModal() {
@@ -33,20 +33,12 @@ export function PersonDetailsModal() {
       <div className="modal__body--scroll">
         <div className="details__head">
           <h2 className="details__name">{person.name}</h2>
-          <span
-            className={`card__status ${statusBadgeClass(person.status)}`}
+          <StatusBadge
+            status={person.status}
+            isMinor={person.isMinor}
             style={{ fontSize: '1rem', padding: '0.35rem 1rem' }}
-          >
-            {person.status}
-          </span>
-          {person.isMinor && (
-            <span
-              className="card__status card__status--minor"
-              style={{ fontSize: '0.9rem', marginLeft: '0.5rem' }}
-            >
-              🧒 {t('card.minor')}
-            </span>
-          )}
+            minorStyle={{ fontSize: '0.9rem', marginLeft: '0.5rem' }}
+          />
         </div>
 
         <div className="details__panel">
