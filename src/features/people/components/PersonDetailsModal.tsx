@@ -7,6 +7,7 @@ import { WhatsappIcon } from '@/shared/ui/Icons'
 import { formatDate } from '@/shared/utils/date'
 import { maskPhone } from '@/shared/utils/phone'
 import { StatusBadge } from '@/shared/ui/StatusBadge'
+import { Button } from '@/shared/ui/Button'
 import { WHATSAPP_PHONE } from '@/shared/lib/env'
 
 export function PersonDetailsModal() {
@@ -60,22 +61,14 @@ export function PersonDetailsModal() {
               <p className="card__info">
                 <strong>{t('details.phone')}:</strong>{' '}
                 {showPhone ? person.contactPhone : maskPhone(person.contactPhone)}{' '}
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setShowPhone((s) => !s)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--accent)',
-                    cursor: 'pointer',
-                    fontSize: '0.85rem',
-                    textDecoration: 'underline',
-                    padding: 0,
-                    marginLeft: '0.5rem',
-                  }}
+                  className="details__phone-toggle"
                 >
                   {showPhone ? t('details.hidePhone') : t('details.showPhone')}
-                </button>
+                </Button>
               </p>
             )}
             {person.lastLocation && (
